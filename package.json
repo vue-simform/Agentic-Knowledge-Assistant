@@ -1,0 +1,9 @@
+{
+  "name": "agentic-knowledge-assistant",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev:be": "pnpm --filter backend dev",
+    "dev:fe": "pnpm --filter frontend dev"
+  }
+}
