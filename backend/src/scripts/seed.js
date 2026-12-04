@@ -1,0 +1,73 @@
+import mongoose from "mongoose";
+import { env } from "../config/env.js";
+import { User } from "../models/User.model.js";
+import { Product } from "../models/Product.model.js";
+import { Order } from "../models/Order.model.js";
+
+const users = [
+  { name: "Aarav Patel", email: "aarav.patel@example.com", role: "admin", city: "Ahmedabad" },
+  { name: "Diya Shah", email: "diya.shah@example.com", role: "staff", city: "Surat" },
+  { name: "Rohan Mehta", email: "rohan.mehta@example.com", role: "customer", city: "Mumbai" },
+  { name: "Isha Verma", email: "isha.verma@example.com", role: "customer", city: "Delhi" },
+  { name: "Kabir Singh", email: "kabir.singh@example.com", role: "customer", city: "Ahmedabad" },
+  { name: "Meera Nair", email: "meera.nair@example.com", role: "customer", city: "Bengaluru" },
+  { name: "Neil Joshi", email: "neil.joshi@example.com", role: "customer", city: "Pune" },
+  { name: "Sara Khan", email: "sara.khan@example.com", role: "staff", city: "Mumbai" },
+  { name: "Vihaan Desai", email: "vihaan.desai@example.com", role: "customer", city: "Surat" },
+  { name: "Anaya Iyer", email: "anaya.iyer@example.com", role: "customer", city: "Chennai" },
+];
+
+const products = [
+  { name: "Wireless Mouse", category: "Accessories", price: 799, stock: 120, description: "2.4GHz ergonomic wireless mouse" },
+  { name: "Mechanical Keyboard", category: "Accessories", price: 3499, stock: 45, description: "RGB mechanical keyboard, blue switches" },
+  { name: "USB-C Hub", category: "Accessories", price: 1999, stock: 0, description: "7-in-1 USB-C hub with HDMI" },
+  { name: "27-inch Monitor", category: "Displays", price: 15999, stock: 18, description: "27 inch QHD IPS monitor" },
+  { name: "Laptop Stand", category: "Accessories", price: 1299, stock: 60, description: "Adjustable aluminium laptop stand" },
+  { name: "Noise Cancelling Headphones", category: "Audio", price: 8999, stock: 25, description: "Over-ear ANC headphones" },
+  { name: "Bluetooth Speaker", category: "Audio", price: 2499, stock: 0, description: "Portable waterproof speaker" },
+  { name: "Webcam 1080p", category: "Video", price: 2799, stock: 33, description: "Full HD webcam with microphone" },
+  { name: "Gaming Laptop", category: "Computers", price: 89999, stock: 7, description: "15.6 inch, 16GB RAM, RTX graphics" },
+  { name: "Office Chair", category: "Furniture", price: 11999, stock: 14, description: "Ergonomic mesh office chair" },
+  { name: "Standing Desk", category: "Furniture", price: 21999, stock: 5, description: "Electric height-adjustable desk" },
+  { name: "External SSD 1TB", category: "Storage", price: 7499, stock: 52, description: "Portable NVMe SSD, 1TB" },
+];
+
+const statuses = ["pending", "shipped", "delivered", "delivered", "delivered", "cancelled"];
+const daysAgo = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
+
+// Deterministic pseudo-random so re-seeding gives the same data
+let seed = 42;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+
+async function run() {
+  await mongoose.connect(env.mongodbUri, { dbName: env.dbName });
+  await Promise.all([User.deleteMany({}), Product.deleteMany({}), Order.deleteMany({})]);
+
+  const createdUsers = await User.insertMany(users);
+  const createdProducts = await Product.insertMany(products);
+  const customers = createdUsers.filter((u) => u.role === "customer");
+
+  const orders = Array.from({ length: 30 }, () => {
+    const items = Array.from({ length: 1 + Math.floor(rand() * 3) }, () => {
+      const p = pick(createdProducts);
+      return { product: p._id, name: p.name, quantity: 1 + Math.floor(rand() * 3), price: p.price };
+    });
+    return {
+      user: pick(customers)._id,
+      items,
+      total: items.reduce((s, i) => s + i.price * i.quantity, 0),
+      status: pick(statuses),
+      createdAt: daysAgo(Math.floor(rand() * 90)),
+    };
+  });
+  await Order.insertMany(orders, { timestamps: false });
+
+  console.log(`[seed] ${createdUsers.length} users, ${createdProducts.length} products, ${orders.length} orders`);
+  await mongoose.disconnect();
+}
+
+run().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

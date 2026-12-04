@@ -1,5 +1,14 @@
 import { retrieverTool } from "./retriever.tool.js";
+import { searchUsersTool, countUsersTool } from "./db/users.tool.js";
+import { searchProductsTool } from "./db/products.tool.js";
+import { searchOrdersTool, orderStatsTool } from "./db/orders.tool.js";
 
-// The list of tools the AI agent is allowed to use.
-// Phase 1: retriever only. DB / web search / calculator tools are added in later phases.
-export const tools = [retrieverTool];
+// Phase 2: documents (RAG) + read-only database tools. Web search / calculator come in Phase 3.
+export const tools = [
+  retrieverTool,
+  searchUsersTool,
+  countUsersTool,
+  searchProductsTool,
+  searchOrdersTool,
+  orderStatsTool,
+];
