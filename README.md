@@ -191,3 +191,7 @@ Errors come back as `{ "error": "message" }` with a matching status code (400, 4
 ## Phase 2: database tools
 - `pnpm --filter backend seed` loads sample users, products and orders (re-running resets them).
 - The agent chooses between `search_documents` and read-only DB tools: `search_users`, `count_users`, `search_products`, `search_orders`, `order_stats`.
+
+## Phase 3: more tools + memory
+- New tools: `calculator` (sandboxed mathjs) and `web_search` (Tavily; set `TAVILY_API_KEY` in `backend/.env`, free key from tavily.com).
+- Conversation memory: `POST /api/chat` accepts `conversationId`; `GET /api/conversations`, `GET /api/conversations/:id`, `DELETE /api/conversations/:id`. The Chat page has a conversation list and "New chat".

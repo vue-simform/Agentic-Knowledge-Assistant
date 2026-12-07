@@ -2,8 +2,10 @@ import { retrieverTool } from "./retriever.tool.js";
 import { searchUsersTool, countUsersTool } from "./db/users.tool.js";
 import { searchProductsTool } from "./db/products.tool.js";
 import { searchOrdersTool, orderStatsTool } from "./db/orders.tool.js";
+import { calculatorTool } from "./calculator.tool.js";
+import { webSearchTool } from "./webSearch.tool.js";
 
-// Phase 2: documents (RAG) + read-only database tools. Web search / calculator come in Phase 3.
+// Phase 3: documents (RAG) + read-only database tools + calculator + web search.
 export const tools = [
   retrieverTool,
   searchUsersTool,
@@ -11,4 +13,6 @@ export const tools = [
   searchProductsTool,
   searchOrdersTool,
   orderStatsTool,
+  calculatorTool,
+  webSearchTool,
 ];

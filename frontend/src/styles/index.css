@@ -37,3 +37,11 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 /* Chat input row: text field + Send button */
 .input-box { display: flex; gap: 8px; }
 .input-box input { flex: 1; padding: 10px 12px; border: 1px solid #c5cad4; border-radius: 6px; font-size: 14px; }
+.chat-layout { display: flex; gap: 16px; height: 100%; }
+.chat-layout .chat-page { flex: 1; min-width: 0; }
+.conv-list { width: 220px; display: flex; flex-direction: column; gap: 10px; }
+.conv-list ul { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 4px; }
+.conv-list li { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 6px; background: #fff; border: 1px solid #e3e5ea; }
+.conv-list li.active { border-color: #2a5bd7; background: #e8efff; }
+.conv-list .title { flex: 1; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.conv-list .del { background: transparent; color: #6b7280; padding: 0 6px; font-size: 18px; }

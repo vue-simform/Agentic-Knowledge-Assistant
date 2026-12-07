@@ -12,7 +12,7 @@ importers:
     dependencies:
       '@langchain/community':
         specifier: ^1.1.29
-        version: 1.1.29(@browserbasehq/sdk@2.30.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.65.2)(deepmerge@4.3.1)(dotenv@18.0.10)(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(zod@4.6.7))(@ibm-cloud/watsonx-ai@1.7.17)(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(ibm-cloud-sdk-core@5.9.5)(jsonwebtoken@9.0.3)(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(pdf-parse@2.4.5)(playwright@1.65.2)(ws@8.23.1)
+        version: 1.1.29(@browserbasehq/sdk@2.30.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.65.2)(deepmerge@4.3.1)(dotenv@18.0.10)(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(zod@4.6.7))(@ibm-cloud/watsonx-ai@1.7.17)(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(duck-duck-scrape@2.2.7)(ibm-cloud-sdk-core@5.9.5)(jsonwebtoken@9.0.3)(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(pdf-parse@2.4.5)(playwright@1.65.2)(ws@8.23.1)
       '@langchain/core':
         specifier: ^1.5.1
         version: 1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1)
@@ -22,6 +22,9 @@ importers:
       '@langchain/mongodb':
         specifier: ^1.3.1
         version: 1.3.1(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))
+      '@langchain/tavily':
+        specifier: ^1.2.1
+        version: 1.2.1(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))
       '@langchain/textsplitters':
         specifier: ^1.0.2
         version: 1.0.2(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))
@@ -37,6 +40,9 @@ importers:
       langchain:
         specifier: ^1.6.9
         version: 1.6.9(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.1)
+      mathjs:
+        specifier: ^15.3.0
+        version: 15.3.0
       mongoose:
         specifier: ^9.13.1
         version: 9.13.1
@@ -76,6 +82,10 @@ packages:
 
   '@anthropic-ai/sdk@0.27.3':
     resolution: {integrity: sha512-IjLt0gd3L4jlOfilxVXTifn42FnVffMgDC04RJK1KDZpmkBWLv0XC92MVVmkxrFZNS/7l3xWgP/I3nqtX1sQHw==}
+
+  '@babel/runtime@7.29.17':
+    resolution: {integrity: sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==}
+    engines: {node: '>=6.9.0'}
 
   '@borewit/text-codec@0.2.3':
     resolution: {integrity: sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==}
@@ -536,6 +546,12 @@ packages:
   '@langchain/protocol@0.0.21':
     resolution: {integrity: sha512-HJS8Cd5GJ437MIrCnbrPHx0FJcluyOk5HdZzD081ap4SBzfWpAj/6AtI7fqpNSMo6VZEoEdaN9fIts8R0XR1AQ==}
 
+  '@langchain/tavily@1.2.1':
+    resolution: {integrity: sha512-VVkZf7icx0mZaNQ1G3fxSBtiOGXBkrW6mkm1Jlfpq4COG2qCaqxY+ucXS7ksD23jt8jQV9sK/Zb4vgubHC0sdQ==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@langchain/core': ^1.0.0
+
   '@langchain/textsplitters@1.0.2':
     resolution: {integrity: sha512-UNCmlyFIRlRfVxqpmcRsp1jQrscnIVVqRKrrjFF2wHHq+VGTv+VDkGZLyEVUopJfHIdaiXfOKlSrROQui7VLFA==}
     engines: {node: '>=20'}
@@ -845,6 +861,9 @@ packages:
     resolution: {integrity: sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg==}
     engines: {node: '>= 0.8'}
 
+  complex.js@2.4.2:
+    resolution: {integrity: sha512-qtx7HRhPGSCBtGiST4/WGHuW+zeaND/6Ld+db6PbrulIB1i2Ev/2UPiqcmpQNPSyfBKraC0EOvOKCB5dGZKt3g==}
+
   content-disposition@2.0.1:
     resolution: {integrity: sha512-e+H0ZXHSWYrENhQzw1LPuP4oF5MzVKmDU6d3hxlvaPEYLLg62MxtQNPRx4SYSuYJSBUgnQIG4HIN2tEtNv7Dog==}
     engines: {node: '>=18'}
@@ -878,6 +897,9 @@ packages:
       supports-color:
         optional: true
 
+  decimal.js@10.6.0:
+    resolution: {integrity: sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==}
+
   deepmerge@4.3.1:
     resolution: {integrity: sha512-3sUqbMEc77XqpdNO7FRyRog+eW3ph+GYCbj+rK+uYyRMuwsVy0rMiVtPn+QJlKFvWP/1PYpapqYn0Me2knFn+A==}
     engines: {node: '>=0.10.0'}
@@ -902,6 +924,9 @@ packages:
     resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
     engines: {node: '>=12'}
     hasBin: true
+
+  duck-duck-scrape@2.2.7:
+    resolution: {integrity: sha512-BEcglwnfx5puJl90KQfX+Q2q5vCguqyMpZcSRPBWk8OY55qWwV93+E+7DbIkrGDW4qkqPfUvtOUdi0lXz6lEMQ==}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -935,6 +960,9 @@ packages:
 
   escape-html@1.0.3:
     resolution: {integrity: sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow==}
+
+  escape-latex@1.2.0:
+    resolution: {integrity: sha512-nV5aVWW1K0wEiUIEdZ4erkGGH8mDxGyxSeqPzRNtWP7ataw+/olFObw7hujFWlVjNsaDFw5VZ5NzVSIqRgfTiw==}
 
   etag@1.8.1:
     resolution: {integrity: sha512-aIL5Fx7mawVa300al2BnEE4iNvo1qETxLrPI/o05L7z6go7fCw1J6EQmbK4FmJ2AS7kgVF/KEZWufBfdClMcPg==}
@@ -1002,6 +1030,10 @@ packages:
     resolution: {integrity: sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow==}
     engines: {node: '>= 0.6'}
 
+  fraction.js@5.2.1:
+    resolution: {integrity: sha512-Ah6t/7YCYjrPUFUFsOsRLMXAdnYM+aQwmojD2Ayb/Ezr82SwES0vuyQ8qZ3QO8n9j7W14VJuVZZet8U3bhSdQQ==}
+    engines: {node: '>= 12'}
+
   fresh@2.0.0:
     resolution: {integrity: sha512-Rx/WycZ60HOaqLKAi6cHRKKI7zxWbJ31MhntmtwMoaTeF7XFH9hhBp8vITaMidfljRQ6eYWCKkaTK+ykVJHP2A==}
     engines: {node: '>= 0.8'}
@@ -1043,6 +1075,9 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
+  html-entities@2.6.0:
+    resolution: {integrity: sha512-kig+rMn/QOVRvr7c86gQ8lWXq+Hkv6CbAH1hLu+RG338StTpE8Z0b44SDVaqVu7HGKf27frdmUYEs9hTUX/cLQ==}
+
   http-errors@2.0.1:
     resolution: {integrity: sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==}
     engines: {node: '>= 0.8'}
@@ -1057,6 +1092,10 @@ packages:
   ibm-cloud-sdk-core@5.9.5:
     resolution: {integrity: sha512-FaHUOeRl3kBZ+vzIx+Tz10e0siOfXsXjxVCNku8lOrD1MReAU4GWeSFbjg5PbJd+GWJWqCuUVwqTjarRIyrdgA==}
     engines: {node: '>=22'}
+
+  iconv-lite@0.6.3:
+    resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
+    engines: {node: '>=0.10.0'}
 
   iconv-lite@0.7.3:
     resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
@@ -1081,6 +1120,9 @@ packages:
 
   isstream@0.1.2:
     resolution: {integrity: sha512-Yljz7ffyPbrLpLngrMtZ7NduUgVvi6wG9RJ9IUcyCd59YQ911PBJphODUcbOVbqYfxe1wuYf/LJ8PauMRwsM/g==}
+
+  javascript-natural-sort@0.7.1:
+    resolution: {integrity: sha512-nO6jcEfZWQXDhOiBtG2KvKyEptz7RVbpGP4vTD2hLBdmNQSsCiicO2Ioinv6UI4y9ukqnBpy+XZ9H6uLNgJTlw==}
 
   js-tiktoken@1.0.21:
     resolution: {integrity: sha512-biOj/6M5qdgx5TKjDnFT1ymSpM5tbd3ylwDtrQvFQSu0Z7bBYko2dF+W/aUkXUPuk6IVpRxk/3Q2sHOzGlS36g==}
@@ -1242,6 +1284,11 @@ packages:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
 
+  mathjs@15.3.0:
+    resolution: {integrity: sha512-btNnlM9hAaxg02qO6om/PxVHLHmI9r3xGoORaUQmMIxJ6JbmG54UFnZYh//ThofM/pHvbqDA+f5LaA6QSNO1hg==}
+    engines: {node: '>= 18'}
+    hasBin: true
+
   media-typer@0.3.0:
     resolution: {integrity: sha512-dq+qelQ9akHpcOl/gUVRTxVIOkAJ1wR3QAvb4RsVjS8oVoFjDGTc679wJYmUmknUF5HwMLOgb5O+a3KxfWapPQ==}
     engines: {node: '>= 0.6'}
@@ -1370,6 +1417,11 @@ packages:
     engines: {node: '>=20'}
     cpu: [x64, arm64]
     os: [win32]
+
+  needle@3.5.0:
+    resolution: {integrity: sha512-jaQyPKKk2YokHrEg+vFDYxXIHTCBgiZwSHOoVx/8V3GIBS8/VN6NdVRmg8q1ERtPkMvmOvebsgga4sAj5hls/w==}
+    engines: {node: '>= 4.4.x'}
+    hasBin: true
 
   negotiator@1.1.0:
     resolution: {integrity: sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==}
@@ -1572,8 +1624,15 @@ packages:
   safer-buffer@2.1.2:
     resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
 
+  sax@1.6.1:
+    resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
+    engines: {node: '>=11.0.0'}
+
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
+
+  seedrandom@3.0.5:
+    resolution: {integrity: sha512-8OwmbklUNzwezjGInmZ+2clQmExQPvomqjL7LFqOYqtmuxRgQYqOD3mHaU+MvZn5FLUeVxVfQjwLZW/n/JFuqg==}
 
   semver@7.8.6:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
@@ -1636,6 +1695,9 @@ packages:
     resolution: {integrity: sha512-e6bW3fD6V01DPmcbLfNtn0cjsiHvTKS/hivgbzqYMfHb/nLes4QQ0H5QBxlkPQayF4xv08AvlSgptGwN86Eemw==}
     engines: {node: '>=18'}
 
+  tiny-emitter@2.1.0:
+    resolution: {integrity: sha512-NB6Dk1A9xgQPMoGqC5CVXn123gWyte215ONT5Pp5a0yt4nlEoO1ZWeCwpncaekPHXO60i47ihFnZPiRPjRMq4Q==}
+
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
@@ -1676,6 +1738,10 @@ packages:
 
   type-is@2.1.0:
     resolution: {integrity: sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA==}
+    engines: {node: '>= 18'}
+
+  typed-function@4.2.1:
+    resolution: {integrity: sha512-EGjWssW7Tsk4DGfE+5yluuljS1OGYWiI1J6e8puZz9nTMM51Oug8CD5Zo4gWMsOhq5BI+1bF+rWTm4Vbj3ivRA==}
     engines: {node: '>= 18'}
 
   uglify-js@3.19.3:
@@ -1816,6 +1882,8 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
+  '@babel/runtime@7.29.17': {}
+
   '@borewit/text-codec@0.2.3': {}
 
   '@browserbasehq/sdk@2.30.0':
@@ -1883,7 +1951,7 @@ snapshots:
       - undici
       - ws
 
-  '@langchain/community@1.1.29(@browserbasehq/sdk@2.30.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.65.2)(deepmerge@4.3.1)(dotenv@18.0.10)(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(zod@4.6.7))(@ibm-cloud/watsonx-ai@1.7.17)(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(ibm-cloud-sdk-core@5.9.5)(jsonwebtoken@9.0.3)(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(pdf-parse@2.4.5)(playwright@1.65.2)(ws@8.23.1)':
+  '@langchain/community@1.1.29(@browserbasehq/sdk@2.30.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.65.2)(deepmerge@4.3.1)(dotenv@18.0.10)(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(zod@4.6.7))(@ibm-cloud/watsonx-ai@1.7.17)(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))(duck-duck-scrape@2.2.7)(ibm-cloud-sdk-core@5.9.5)(jsonwebtoken@9.0.3)(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(pdf-parse@2.4.5)(playwright@1.65.2)(ws@8.23.1)':
     dependencies:
       '@browserbasehq/stagehand': 1.14.0(@playwright/test@1.65.2)(deepmerge@4.3.1)(dotenv@18.0.10)(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(zod@4.6.7)
       '@ibm-cloud/watsonx-ai': 1.7.17
@@ -1901,6 +1969,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@browserbasehq/sdk': 2.30.0
+      duck-duck-scrape: 2.2.7
       jsonwebtoken: 9.0.3
       pdf-parse: 2.4.5
       playwright: 1.65.2
@@ -1991,6 +2060,11 @@ snapshots:
       - ws
 
   '@langchain/protocol@0.0.21': {}
+
+  '@langchain/tavily@1.2.1(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))':
+    dependencies:
+      '@langchain/core': 1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1)
+      zod: 4.6.7
 
   '@langchain/textsplitters@1.0.2(@langchain/core@1.5.1(openai@7.68.0(ws@8.23.1)(zod@4.6.7))(ws@8.23.1))':
     dependencies:
@@ -2238,6 +2312,8 @@ snapshots:
     dependencies:
       delayed-stream: 1.0.0
 
+  complex.js@2.4.2: {}
+
   content-disposition@2.0.1: {}
 
   content-type@2.1.0: {}
@@ -2257,6 +2333,8 @@ snapshots:
     dependencies:
       ms: 2.1.3
 
+  decimal.js@10.6.0: {}
+
   deepmerge@4.3.1: {}
 
   delayed-stream@1.0.0: {}
@@ -2268,6 +2346,12 @@ snapshots:
   dotenv@16.6.1: {}
 
   dotenv@18.0.10: {}
+
+  duck-duck-scrape@2.2.7:
+    dependencies:
+      html-entities: 2.6.0
+      needle: 3.5.0
+    optional: true
 
   dunder-proto@1.0.1:
     dependencies:
@@ -2299,6 +2383,8 @@ snapshots:
       hasown: 2.0.4
 
   escape-html@1.0.3: {}
+
+  escape-latex@1.2.0: {}
 
   etag@1.8.1: {}
 
@@ -2390,6 +2476,8 @@ snapshots:
 
   forwarded@0.2.0: {}
 
+  fraction.js@5.2.1: {}
+
   fresh@2.0.0: {}
 
   fsevents@2.3.3:
@@ -2436,6 +2524,9 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
+  html-entities@2.6.0:
+    optional: true
+
   http-errors@2.0.1:
     dependencies:
       depd: 2.0.0
@@ -2475,6 +2566,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  iconv-lite@0.6.3:
+    dependencies:
+      safer-buffer: 2.1.2
+    optional: true
+
   iconv-lite@0.7.3:
     dependencies:
       safer-buffer: 2.1.2
@@ -2490,6 +2586,8 @@ snapshots:
   is-promise@4.0.0: {}
 
   isstream@0.1.2: {}
+
+  javascript-natural-sort@0.7.1: {}
 
   js-tiktoken@1.0.21:
     dependencies:
@@ -2624,6 +2722,18 @@ snapshots:
 
   math-intrinsics@1.1.0: {}
 
+  mathjs@15.3.0:
+    dependencies:
+      '@babel/runtime': 7.29.17
+      complex.js: 2.4.2
+      decimal.js: 10.6.0
+      escape-latex: 1.2.0
+      fraction.js: 5.2.1
+      javascript-natural-sort: 0.7.1
+      seedrandom: 3.0.5
+      tiny-emitter: 2.1.0
+      typed-function: 4.2.1
+
   media-typer@0.3.0: {}
 
   media-typer@1.1.1: {}
@@ -2703,6 +2813,12 @@ snapshots:
   nanoid@3.3.20: {}
 
   napi-windows-process-start-time@0.1.0:
+    optional: true
+
+  needle@3.5.0:
+    dependencies:
+      iconv-lite: 0.6.3
+      sax: 1.6.1
     optional: true
 
   negotiator@1.1.0:
@@ -2873,7 +2989,12 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
+  sax@1.6.1:
+    optional: true
+
   scheduler@0.28.0: {}
+
+  seedrandom@3.0.5: {}
 
   semver@7.8.6: {}
 
@@ -2952,6 +3073,8 @@ snapshots:
     dependencies:
       '@tokenizer/token': 0.3.0
 
+  tiny-emitter@2.1.0: {}
+
   tinyglobby@0.2.17:
     dependencies:
       fdir: 6.5.0(picomatch@4.0.7)
@@ -2995,6 +3118,8 @@ snapshots:
       content-type: 2.1.0
       media-typer: 1.1.1
       mime-types: 3.0.2
+
+  typed-function@4.2.1: {}
 
   uglify-js@3.19.3:
     optional: true
