@@ -2,7 +2,7 @@
 
 A small "chat with your documents" app. You upload PDF, TXT or Markdown files, then ask questions in a chat window. An AI agent searches your files and answers using only what it finds in them.
 
-**Tech:** React (Vite) · Node.js + Express · MongoDB Atlas (Vector Search) · LangChain (JS) · Google Gemini
+**Tech:** React (Vite) + Tailwind CSS · Node.js + Express · MongoDB Atlas (Vector Search) · LangChain (JS) · Google Gemini
 
 > **Status:** Phase 1 (document Q&A) and Phase 2 (database tools) are done. Web search and a calculator are planned. The empty placeholder files for them are already in the repo.
 
