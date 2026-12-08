@@ -1,39 +1,32 @@
-/* Global: include padding/border in element widths so sizes are easier to predict */
-* { box-sizing: border-box; }
-/* Page-wide font, background and text color */
-body { margin: 0; font-family: system-ui, sans-serif; background: #f5f6f8; color: #1f2430; }
-/* Layout: header on top, then sidebar + main area filling the screen */
-.app { display: flex; flex-direction: column; height: 100vh; }
-.header { padding: 14px 20px; background: #1f2430; color: #fff; font-weight: 600; }
-.body { flex: 1; display: flex; min-height: 0; }
-/* Sidebar (left menu) and its links; .active marks the current page */
-.sidebar { width: 180px; padding: 16px; background: #fff; border-right: 1px solid #e3e5ea; display: flex; flex-direction: column; gap: 6px; }
-.sidebar a { padding: 8px 10px; border-radius: 6px; color: inherit; text-decoration: none; }
-.sidebar a.active { background: #e8efff; color: #2a5bd7; font-weight: 600; }
-/* Main content area (scrolls if content is long) */
-.main { flex: 1; padding: 20px; overflow: auto; min-width: 0; }
-/* Small helper styles: grey text, red error text, white card box */
-.muted { color: #6b7280; font-size: 14px; }
-.error { color: #c62828; }
-.card { background: #fff; border: 1px solid #e3e5ea; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
-/* Documents page: dashed upload box and the list of files */
-.upload { display: block; padding: 20px; border: 2px dashed #c5cad4; border-radius: 8px; text-align: center; cursor: pointer; }
-.doc-list { list-style: none; padding: 0; display: grid; gap: 8px; }
-.doc-list li { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e3e5ea; border-radius: 8px; padding: 12px 16px; }
-/* Buttons: blue by default, faded when disabled, red inside the document list (Delete) */
-button { padding: 8px 14px; border: 0; border-radius: 6px; background: #2a5bd7; color: #fff; cursor: pointer; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-.doc-list button { background: #c62828; }
-/* Chat page: message list grows, input box stays at the bottom */
-.chat-page { display: flex; flex-direction: column; height: 100%; }
-.chat-window { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
-/* Chat bubbles: user on the right (blue), assistant on the left (white), errors in red */
-.bubble { max-width: 75%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; }
-.bubble.user { align-self: flex-end; background: #2a5bd7; color: #fff; }
-.bubble.assistant { align-self: flex-start; background: #fff; border: 1px solid #e3e5ea; }
-.bubble.error { border-color: #c62828; color: #c62828; }
-/* Small grey text for source file names */
-.sources { margin-top: 6px; font-size: 12px; color: #6b7280; }
-/* Chat input row: text field + Send button */
-.input-box { display: flex; gap: 8px; }
-.input-box input { flex: 1; padding: 10px 12px; border: 1px solid #c5cad4; border-radius: 6px; font-size: 14px; }
+/* Tailwind CSS v4: one import pulls in everything. Styling lives in the components as utility classes. */
+@import "tailwindcss";
+
+/* Page-wide font and background. */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+/* Animated "typing" dots shown while the agent is thinking. */
+@keyframes typing-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+.typing-dot {
+  animation: typing-bounce 1.2s infinite ease-in-out;
+}

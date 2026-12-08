@@ -2,7 +2,7 @@
 
 A small "chat with your documents" app. You upload PDF, TXT or Markdown files, then ask questions in a chat window. An AI agent searches your files and answers using only what it finds in them.
 
-**Tech:** React (Vite) · Node.js + Express · MongoDB Atlas (Vector Search) · LangChain (JS) · Google Gemini
+**Tech:** React (Vite) + Tailwind CSS · Node.js + Express · MongoDB Atlas (Vector Search) · LangChain (JS) · Google Gemini
 
 > **Status:** Phase 1 (document Q&A) and Phase 2 (database tools) are done. Web search and a calculator are planned. The empty placeholder files for them are already in the repo.
 
@@ -191,3 +191,7 @@ Errors come back as `{ "error": "message" }` with a matching status code (400, 4
 ## Phase 2: database tools
 - `pnpm --filter backend seed` loads sample users, products and orders (re-running resets them).
 - The agent chooses between `search_documents` and read-only DB tools: `search_users`, `count_users`, `search_products`, `search_orders`, `order_stats`.
+
+## Phase 3: more tools + memory
+- New tools: `calculator` (sandboxed mathjs) and `web_search` (Tavily; set `TAVILY_API_KEY` in `backend/.env`, free key from tavily.com).
+- Conversation memory: `POST /api/chat` accepts `conversationId`; `GET /api/conversations`, `GET /api/conversations/:id`, `DELETE /api/conversations/:id`. The Chat page has a conversation list and "New chat".

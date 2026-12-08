@@ -1,15 +1,25 @@
 import ChatWindow from "../components/ChatWindow.jsx";
 import InputBox from "../components/InputBox.jsx";
+import ConversationList from "../components/ConversationList.jsx";
 import { useChat } from "../hooks/useChat.js";
 
-// The chat screen: message list on top, input box at the bottom.
 export default function ChatPage() {
-  const { messages, loading, send } = useChat();
+  const { messages, conversations, conversationId, loading, send, newChat, selectConversation, removeConversation } =
+    useChat();
   return (
-    <div className="chat-page">
-      <ChatWindow messages={messages} loading={loading} />
-      {/* Disable the input while the AI is answering. */}
-      <InputBox onSend={send} disabled={loading} />
+    <div className="flex h-full gap-4">
+      {/* Conversation history: hidden on small screens to give the chat full width. */}
+      <ConversationList
+        conversations={conversations}
+        activeId={conversationId}
+        onSelect={selectConversation}
+        onNew={newChat}
+        onDelete={removeConversation}
+      />
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <ChatWindow messages={messages} loading={loading} onSuggest={send} />
+        <InputBox onSend={send} disabled={loading} />
+      </div>
     </div>
   );
 }

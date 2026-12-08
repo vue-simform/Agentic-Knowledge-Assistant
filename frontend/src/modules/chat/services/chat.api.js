@@ -1,4 +1,8 @@
 import { apiClient } from "../../../shared/services/apiClient.js";
 
-// Sends the user's question to the backend and returns the response data ({ answer, sources }).
-export const sendMessage = (message) => apiClient.post("/chat", { message }).then((r) => r.data);
+export const sendMessage = (message, conversationId) =>
+  apiClient.post("/chat", { message, conversationId }).then((r) => r.data);
+
+export const fetchConversations = () => apiClient.get("/conversations").then((r) => r.data);
+export const fetchConversation = (id) => apiClient.get(`/conversations/${id}`).then((r) => r.data);
+export const deleteConversation = (id) => apiClient.delete(`/conversations/${id}`).then((r) => r.data);
