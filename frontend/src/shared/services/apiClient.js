@@ -9,3 +9,39 @@ export const apiClient = axios.create({
 // Turns any error into a readable message: prefers the server's message,
 // then the general error message, then a default text.
 export const errorMessage = (err) => err?.response?.data?.error || err.message || "Something went wrong";
+
+/**
+ * POST to a Server-Sent-Events endpoint and call `onEvent(event, data)` for every event.
+ * (axios can't stream in the browser, so this uses fetch.) Resolves when the stream ends.
+ */
+export async function postStream(path, body, onEvent, signal) {
+  const res = await fetch(`${apiClient.defaults.baseURL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  // Errors found before streaming starts (bad input, unknown conversation) arrive as normal JSON.
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    // Events are separated by a blank line.
+    let end;
+    while ((end = buffer.indexOf("\n\n")) !== -1) {
+      const raw = buffer.slice(0, end);
+      buffer = buffer.slice(end + 2);
+      const event = /^event: (.+)$/m.exec(raw)?.[1];
+      const data = /^data: (.+)$/m.exec(raw)?.[1];
+      if (event && data) onEvent(event, JSON.parse(data));
+    }
+  }
+}

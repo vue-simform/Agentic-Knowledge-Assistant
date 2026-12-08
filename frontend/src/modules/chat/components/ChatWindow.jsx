@@ -9,28 +9,15 @@ const SUGGESTIONS = [
   "What is the latest stable version of Node.js?",
 ];
 
-// Animated dots shown while waiting for the AI reply.
-function Typing() {
-  return (
-    <div className="flex items-end gap-2.5">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white">
-        AI
-      </div>
-      <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3.5 shadow-sm">
-        {[0, 150, 300].map((d) => (
-          <span key={d} className="typing-dot h-2 w-2 rounded-full bg-slate-400" style={{ animationDelay: `${d}ms` }} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // Shows the list of chat messages (or a welcome screen when empty).
 export default function ChatWindow({ messages, loading, onSuggest }) {
   // A reference to an empty element at the bottom of the list.
   const endRef = useRef(null);
   // Whenever messages change, smoothly scroll down to the newest one.
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, loading]);
+  // (Braces matter: an effect must not return scrollIntoView's result, or React treats it as a cleanup function.)
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: loading ? "auto" : "smooth" });
+  }, [messages, loading]);
 
   if (!messages.length && !loading) {
     return (
@@ -67,7 +54,6 @@ export default function ChatWindow({ messages, loading, onSuggest }) {
         {messages.map((m, i) => (
           <MessageBubble key={i} message={m} />
         ))}
-        {loading && <Typing />}
         <div ref={endRef} />
       </div>
     </div>

@@ -6,10 +6,58 @@ const bodySchema = z.object({
   conversationId: z.string().nullish(),
 });
 
-export async function chat(req, res) {
+// Returns the parsed body, or sends a 400 and returns null.
+function parseBody(req, res) {
   const parsed = bodySchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") });
-  res.json(await svc.ask(parsed.data.message, parsed.data.conversationId ?? undefined));
+  if (parsed.success) return parsed.data;
+  res.status(400).json({ error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") });
+  return null;
+}
+
+export async function chat(req, res) {
+  const body = parseBody(req, res);
+  if (!body) return;
+  res.json(await svc.ask(body.message, body.conversationId ?? undefined));
+}
+
+/**
+ * Streaming chat using Server-Sent Events (SSE).
+ * Events: meta, token, reset, step, done, error.
+ */
+export async function chatStream(req, res) {
+  const body = parseBody(req, res);
+  if (!body) return;
+  // Validation / "not found" errors are thrown here, before streaming starts, so they are normal JSON errors.
+  const conv = await svc.prepare(body.message, body.conversationId ?? undefined);
+
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no", // stop proxies (e.g. nginx) from buffering the stream
+  });
+
+  // If the browser disconnects mid-answer, cancel the agent run.
+  const abort = new AbortController();
+  res.on("close", () => {
+    if (!res.writableFinished) abort.abort();
+  });
+
+  const emit = (event, data) => {
+    if (!res.writableEnded) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  };
+
+  try {
+    emit("meta", { conversationId: String(conv._id) });
+    emit("done", await svc.run(conv, body.message, emit, abort.signal));
+  } catch (err) {
+    if (!abort.signal.aborted) {
+      console.error("[chat stream error]", err);
+      emit("error", { message: String(err.message || "Something went wrong").slice(0, 300) });
+    }
+  } finally {
+    res.end();
+  }
 }
 
 export async function list(_req, res) {

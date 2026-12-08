@@ -3,4 +3,5 @@ import * as ctrl from "../controllers/chat.controller.js";
 
 const router = Router();
 router.post("/", ctrl.chat);
+router.post("/stream", ctrl.chatStream);
 export default router;
