@@ -9,29 +9,18 @@ const SUGGESTIONS = [
   "What is the latest stable version of Node.js?",
 ];
 
-// Animated dots shown while waiting for the AI reply.
-function Typing() {
-  return (
-    <div className="flex items-end gap-2.5">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white">
-        AI
-      </div>
-      <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3.5 shadow-sm">
-        {[0, 150, 300].map((d) => (
-          <span key={d} className="typing-dot h-2 w-2 rounded-full bg-slate-400" style={{ animationDelay: `${d}ms` }} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // Shows the list of chat messages (or a welcome screen when empty).
-export default function ChatWindow({ messages, loading, onSuggest }) {
+export default function ChatWindow({ messages, loading, onSuggest, onRetry }) {
   // A reference to an empty element at the bottom of the list.
   const endRef = useRef(null);
   // Whenever messages change, smoothly scroll down to the newest one.
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, loading]);
+  // (Braces matter: an effect must not return scrollIntoView's result, or React treats it as a cleanup function.)
+  // While the answer is streaming we jump instantly ("auto"), because smooth scrolling would lag behind the new text.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: loading ? "auto" : "smooth" });
+  }, [messages, loading]);
 
+  // Empty chat: show the welcome screen with the suggestion buttons.
   if (!messages.length && !loading) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-auto p-6 text-center">
@@ -61,13 +50,15 @@ export default function ChatWindow({ messages, loading, onSuggest }) {
     );
   }
 
+  // Otherwise show the conversation.
   return (
     <div className="flex-1 overflow-auto bg-slate-50/60 px-4 py-5 sm:px-6">
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         {messages.map((m, i) => (
-          <MessageBubble key={i} message={m} />
+          // Only the last message can be retried, and only while nothing is running.
+          <MessageBubble key={i} message={m} onRetry={i === messages.length - 1 && !loading ? onRetry : undefined} />
         ))}
-        {loading && <Typing />}
+        {/* Empty marker at the bottom: we scroll to it to show the newest message. */}
         <div ref={endRef} />
       </div>
     </div>

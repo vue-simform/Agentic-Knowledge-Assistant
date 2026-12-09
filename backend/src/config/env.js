@@ -15,8 +15,8 @@ if (missing.length) {
 export const env = {
   port: Number(process.env.PORT) || 5000, // Port the server listens on.
   mongodbUri: process.env.MONGODB_URI, // MongoDB connection string.
-  googleApiKey: process.env.GOOGLE_API_KEY,
-  tavilyApiKey: process.env.TAVILY_API_KEY, // Key for Google Gemini AI.
+  googleApiKey: process.env.GOOGLE_API_KEY, // Key for Google Gemini AI.
+  tavilyApiKey: process.env.TAVILY_API_KEY, // Key for Tavily (the web search service).
   dbName: process.env.MONGODB_DB_NAME || "agentic_rag", // Database name.
   chatModel: process.env.GEMINI_CHAT_MODEL || "gemini-3.5-flash-lite", // AI model that writes answers.
   embeddingModel: process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001", // Model that turns text into numbers (vectors).

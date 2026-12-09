@@ -1,10 +1,12 @@
 import { NavLink } from "react-router-dom";
 
+// Shared CSS classes for the icons (size 20px, never shrink).
 const icon = "h-5 w-5 shrink-0";
+// The menu items. To add a new page to the menu, add an entry here.
 const links = [
   {
-    to: "/chat",
-    label: "Chat",
+    to: "/chat", // The URL this item opens.
+    label: "Chat", // The text shown next to the icon.
     icon: (
       <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -33,6 +35,7 @@ export default function Sidebar() {
           key={l.to}
           to={l.to}
           title={l.label}
+          // Highlight the link of the page that is currently open.
           className={({ isActive }) =>
             `flex items-center justify-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition sm:justify-start ${
               isActive ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -40,6 +43,7 @@ export default function Sidebar() {
           }
         >
           {l.icon}
+          {/* The text label is hidden on small screens (icon only). */}
           <span className="hidden sm:inline">{l.label}</span>
         </NavLink>
       ))}

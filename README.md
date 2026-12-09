@@ -168,25 +168,26 @@ Atlas → your cluster → **Search Indexes** → **Create** → choose **Vector
 | POST | `/api/documents` | form-data `file` (`.pdf` `.txt` `.md`, max 10 MB) | The saved document (`201`) |
 | GET | `/api/documents` | – | List of documents, newest first |
 | DELETE | `/api/documents/:id` | – | `{ "ok": true }`. Also deletes the document's chunks. |
-| POST | `/api/chat` | `{ "message": "..." }` | `{ "answer": "...", "sources": ["file.pdf"] }` |
+| POST | `/api/chat` | `{ "message": "...", "conversationId": null }` | `{ "answer", "sources", "steps", "conversationId" }` |
+| POST | `/api/chat/stream` | same as above | Server-Sent Events: `meta`, `token`, `reset`, `step`, `done`, `error` |
+| GET | `/api/conversations` | – | Recent conversations |
+| GET / DELETE | `/api/conversations/:id` | – | One conversation / `{ "ok": true }` |
 
-Errors come back as `{ "error": "message" }` with a matching status code (400, 404 or 500).
+Errors come back as `{ "error": "message" }` with a matching status code (400, 404, 429 or 500).
 
 ---
 
 ## Current limits
 
-- Each chat message is answered on its own. The assistant doesn't remember earlier messages yet.
+- The assistant remembers only the last 20 messages of a conversation.
+- Chat is limited to 20 messages per minute per IP, and each message to 4000 characters.
 - Scanned PDFs (images only) can't be read, because there's no OCR. The upload is marked `failed`.
 - Sources show the file name only, with no page number.
 - There's no login. Don't expose the backend publicly with a real API key.
 
 ## Roadmap
 
-- Chat history
-- Web search tool and a calculator tool
-- Show the agent's steps in the chat UI
-- Tests
+- Login and per-user data
 
 ## Phase 2: database tools
 - `pnpm --filter backend seed` loads sample users, products and orders (re-running resets them).
@@ -195,3 +196,8 @@ Errors come back as `{ "error": "message" }` with a matching status code (400, 4
 ## Phase 3: more tools + memory
 - New tools: `calculator` (sandboxed mathjs) and `web_search` (Tavily; set `TAVILY_API_KEY` in `backend/.env`, free key from tavily.com).
 - Conversation memory: `POST /api/chat` accepts `conversationId`; `GET /api/conversations`, `GET /api/conversations/:id`, `DELETE /api/conversations/:id`. The Chat page has a conversation list and "New chat".
+
+## Phase 4: streaming + agent steps + polish
+- Answers stream in live (`POST /api/chat/stream`). The Chat page shows a collapsible "Used N tools" panel for each answer; the steps are saved with the conversation.
+- Stop button (cancels the answer), "Try again" on failed answers, Copy button, and markdown rendering for answers.
+- Friendly error messages for rate limits, timeouts and bad API keys, and a rate limit on the chat endpoints.

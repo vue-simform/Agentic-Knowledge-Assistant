@@ -1,3 +1,4 @@
+// Ingestion = getting a file ready for searching: read it, cut it up, and store it as vectors.
 import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import fs from "node:fs/promises";
 import { Document } from "@langchain/core/documents";
@@ -12,7 +13,7 @@ const splitter = new RecursiveCharacterTextSplitter({ chunkSize: 1000, chunkOver
 async function loadDocs(filePath, mimeType, originalName) {
   // PDFs need a special loader to extract their text.
   if (mimeType === "application/pdf" || originalName.toLowerCase().endsWith(".pdf")) {
-    return new PDFLoader(filePath, { splitPages: false }).load();
+    return new PDFLoader(filePath, { splitPages: false }).load(); // splitPages: false = one document for the whole PDF.
   }
   // For .txt and .md files we can simply read the text.
   const text = await fs.readFile(filePath, "utf8");
