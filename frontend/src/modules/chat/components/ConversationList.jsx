@@ -11,6 +11,7 @@ export default function ConversationList({ conversations, activeId, onSelect, on
       <p className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Recent</p>
       <ul className="flex flex-col gap-1 overflow-auto">
         {conversations.map((c) => {
+          // The conversation that is currently open is highlighted.
           const active = c._id === activeId;
           return (
             <li
@@ -21,9 +22,11 @@ export default function ConversationList({ conversations, activeId, onSelect, on
                   : "border-transparent text-slate-600 hover:bg-white hover:text-slate-900"
               }`}
             >
+              {/* Clicking the title opens the conversation. */}
               <button onClick={() => onSelect(c._id)} title={c.title} className="min-w-0 flex-1 truncate text-left">
                 {c.title}
               </button>
+              {/* The delete (×) button only appears when you hover over the row ("group-hover"). */}
               <button
                 aria-label="Delete conversation"
                 onClick={() => onDelete(c._id)}
@@ -34,6 +37,7 @@ export default function ConversationList({ conversations, activeId, onSelect, on
             </li>
           );
         })}
+        {/* Shown when there are no saved conversations yet. */}
         {!conversations.length && <li className="px-1 text-sm text-slate-400">No conversations yet</li>}
       </ul>
     </aside>

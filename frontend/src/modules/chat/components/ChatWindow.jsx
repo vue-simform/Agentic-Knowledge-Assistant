@@ -15,10 +15,12 @@ export default function ChatWindow({ messages, loading, onSuggest, onRetry }) {
   const endRef = useRef(null);
   // Whenever messages change, smoothly scroll down to the newest one.
   // (Braces matter: an effect must not return scrollIntoView's result, or React treats it as a cleanup function.)
+  // While the answer is streaming we jump instantly ("auto"), because smooth scrolling would lag behind the new text.
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: loading ? "auto" : "smooth" });
   }, [messages, loading]);
 
+  // Empty chat: show the welcome screen with the suggestion buttons.
   if (!messages.length && !loading) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-auto p-6 text-center">
@@ -48,6 +50,7 @@ export default function ChatWindow({ messages, loading, onSuggest, onRetry }) {
     );
   }
 
+  // Otherwise show the conversation.
   return (
     <div className="flex-1 overflow-auto bg-slate-50/60 px-4 py-5 sm:px-6">
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
@@ -55,6 +58,7 @@ export default function ChatWindow({ messages, loading, onSuggest, onRetry }) {
           // Only the last message can be retried, and only while nothing is running.
           <MessageBubble key={i} message={m} onRetry={i === messages.length - 1 && !loading ? onRetry : undefined} />
         ))}
+        {/* Empty marker at the bottom: we scroll to it to show the newest message. */}
         <div ref={endRef} />
       </div>
     </div>

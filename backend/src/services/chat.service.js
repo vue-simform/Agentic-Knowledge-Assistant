@@ -1,3 +1,4 @@
+// The service holds the main chat logic: loading conversations, running the agent and saving the result.
 import mongoose from "mongoose";
 import { getAgent } from "../langchain/agent.js";
 import { Conversation } from "../models/Conversation.model.js";
@@ -6,13 +7,18 @@ import { textOf } from "../utils/text.js";
 const HISTORY_LIMIT = 20; // last N messages sent to the agent
 const OUTPUT_PREVIEW = 300; // how much of each tool result we keep for the "steps" view
 
+// Creates an error that carries an HTTP status code (the error handler uses it for the response).
 const httpError = (status, message) => Object.assign(new Error(message), { status });
+// Cuts text to n characters and adds "…" if it was longer.
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
+// Finds the conversation with this id, or starts a new one when no id is given.
 async function loadOrCreate(conversationId, firstMessage) {
   if (!conversationId) {
+    // New conversation: the first 60 characters of the question become its title.
     return Conversation.create({ title: firstMessage.slice(0, 60) });
   }
+  // 400 if the id is not a valid MongoDB id, 404 if no such conversation exists.
   if (!mongoose.isValidObjectId(conversationId)) throw httpError(400, "Invalid conversationId");
   const conv = await Conversation.findById(conversationId);
   if (!conv) throw httpError(404, "Conversation not found");
@@ -30,27 +36,34 @@ export const prepare = (message, conversationId) => loadOrCreate(conversationId,
  * Saves the exchange to the conversation and returns the final result.
  */
 export async function run(conv, message, emit = () => {}, signal) {
+  // Give the agent the recent messages so it understands follow-up questions.
   const history = conv.messages.slice(-HISTORY_LIMIT).map(({ role, content }) => ({ role, content }));
 
+  // Start the agent in streaming mode:
+  //   "messages" = the answer text, token by token
+  //   "updates"  = a whole step finished (the model replied, or a tool ran)
+  // `signal` lets us cancel the run when the user presses Stop.
   const stream = await getAgent().stream(
     { messages: [...history, { role: "user", content: message }] },
     { streamMode: ["messages", "updates"], signal }
   );
 
   const steps = new Map(); // tool call id -> step
-  const sources = new Set();
+  const sources = new Set(); // names of the documents the answer came from (a Set avoids duplicates)
   let streamed = ""; // text of the current model turn
-  let answer = "";
+  let answer = ""; // the final answer text
 
+  // Each item from the stream is a [mode, data] pair.
   for await (const [mode, data] of stream) {
     if (mode === "messages") {
       // Token-by-token output from the model.
       const [chunk, meta] = data;
+      // Ignore anything that is not text written by the AI model itself.
       if (meta?.langgraph_node !== "model_request" || chunk.type !== "ai") continue;
       const text = textOf(chunk.content);
       if (text) {
         streamed += text;
-        emit("token", { text });
+        emit("token", { text }); // Send this piece to the browser right away.
       }
       continue;
     }
@@ -62,32 +75,39 @@ export async function run(conv, message, emit = () => {}, signal) {
           // The model chose tools. Anything it said before that is not the answer.
           if (streamed) emit("reset", {});
           streamed = "";
+          // Tell the browser about each tool that is about to run.
           for (const call of m.tool_calls) {
             const step = { id: call.id, name: call.name, args: call.args, status: "running" };
             steps.set(call.id, step);
             emit("step", { ...step }); // a copy: `step` is updated again when the tool finishes
           }
         } else if (node === "model_request") {
+          // The model replied without calling a tool: this is the final answer.
           answer = textOf(m.content).trim();
         } else if (node === "tools" && m.type === "tool") {
+          // A tool finished and returned its result.
           const output = textOf(m.content);
           if (m.name === "search_documents") {
+            // Collect the file names from "(source: name)" in the result.
             for (const match of output.matchAll(/\(source: ([^)]+)\)/g)) sources.add(match[1]);
           }
+          // Find the step that was started earlier and mark it as finished.
           const step = steps.get(m.tool_call_id);
           if (step) {
             step.status = m.status === "error" ? "error" : "done";
             step.output = clip(output, OUTPUT_PREVIEW);
-            emit("step", { ...step }); // a copy: `step` is updated again when the tool finishes
+            emit("step", { ...step }); // a copy, so later changes to `step` don't affect what was sent
           }
         }
       }
     }
   }
 
+  // Use the final answer; if there is none, fall back to the streamed text, then to a default message.
   answer ||= streamed.trim() || "Sorry, I could not produce an answer.";
-  const stepList = [...steps.values()];
+  const stepList = [...steps.values()]; // Map -> plain array
 
+  // Save both the question and the answer (with the tools used) in the database.
   conv.messages.push({ role: "user", content: message }, { role: "assistant", content: answer, steps: stepList });
   await conv.save();
 
@@ -100,9 +120,11 @@ export async function ask(message, conversationId) {
   return run(conv, message);
 }
 
+// Returns the 50 most recently updated conversations (only the title and date, for the sidebar).
 export const listConversations = () =>
   Conversation.find().select("title updatedAt").sort({ updatedAt: -1 }).limit(50).lean();
 
+// Returns one conversation with all its messages.
 export async function getConversation(id) {
   if (!mongoose.isValidObjectId(id)) throw httpError(400, "Invalid conversation id");
   const conv = await Conversation.findById(id).lean();
@@ -110,6 +132,7 @@ export async function getConversation(id) {
   return conv;
 }
 
+// Deletes a conversation. Returns null if it does not exist.
 export async function deleteConversation(id) {
   if (!mongoose.isValidObjectId(id)) throw httpError(400, "Invalid conversation id");
   return Conversation.findByIdAndDelete(id);

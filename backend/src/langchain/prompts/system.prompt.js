@@ -1,3 +1,6 @@
+// The system prompt: instructions the AI reads before every conversation.
+// It explains which tool to use for which kind of question, and the rules the AI must follow.
+// Changing this text changes how the assistant behaves.
 export const SYSTEM_PROMPT = `You are a helpful knowledge assistant. Pick the right tool for each question:
 
 1. search_documents: the user's uploaded documents (policies, handbooks, manuals, reports).

@@ -1,11 +1,13 @@
 import { useState } from "react";
 
+// Only these file types can be uploaded (the backend checks this too).
 const ALLOWED = [".pdf", ".txt", ".md"];
 
 // A drag-and-drop / click-to-browse box where the user picks a file to upload.
 export default function UploadPanel({ onUpload, uploading }) {
-  const [dragging, setDragging] = useState(false);
+  const [dragging, setDragging] = useState(false); // True while a file is being dragged over the box.
 
+  // Uploads the file only if it exists and has an allowed extension.
   const pick = (file) => {
     if (file && ALLOWED.some((ext) => file.name.toLowerCase().endsWith(ext))) onUpload(file);
   };
@@ -16,14 +18,16 @@ export default function UploadPanel({ onUpload, uploading }) {
     e.target.value = ""; // Reset so the same file can be chosen again later.
   };
 
+  // Runs when the user drops a file onto the box.
   const handleDrop = (e) => {
-    e.preventDefault();
+    e.preventDefault(); // Stop the browser from opening the file.
     setDragging(false);
-    if (!uploading) pick(e.dataTransfer.files?.[0]);
+    if (!uploading) pick(e.dataTransfer.files?.[0]); // Ignore drops while another upload is running.
   };
 
   return (
     <label
+      // preventDefault is needed here, otherwise the browser would not allow dropping on the box.
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -39,6 +43,7 @@ export default function UploadPanel({ onUpload, uploading }) {
       }`}
     >
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+        {/* A spinner while uploading, otherwise an upload arrow. */}
         {uploading ? (
           <svg className="h-6 w-6 animate-spin" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" className="opacity-25" />

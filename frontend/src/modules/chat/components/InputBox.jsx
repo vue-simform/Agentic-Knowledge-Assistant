@@ -5,25 +5,28 @@ const MAX_LENGTH = 4000; // same limit as the backend
 
 export default function InputBox({ onSend, onStop, loading }) {
   const [text, setText] = useState(""); // What the user has typed so far.
-  const ref = useRef(null);
+  const ref = useRef(null); // Direct access to the <textarea> element (needed to resize it).
 
   // Grow the textarea with its content (up to a max height).
   const resize = () => {
     const el = ref.current;
     if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+    el.style.height = "auto"; // Reset first, so the box can also shrink.
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`; // Fit the content, but never taller than 160px.
   };
 
+  // Sends the message (runs on button click or when Enter is pressed).
   const submit = (e) => {
     e?.preventDefault(); // Stop the browser from reloading the page.
     const value = text.trim();
     if (!value || loading) return; // Ignore empty messages or while busy.
     onSend(value); // Pass the message up to the parent.
     setText(""); // Clear the box.
-    requestAnimationFrame(resize);
+    requestAnimationFrame(resize); // Shrink the box back once the text is cleared.
   };
 
+  // Enter sends the message; Shift+Enter keeps its normal behaviour (a new line).
+  // isComposing is true while typing with an IME (e.g. Japanese), where Enter confirms a character instead.
   const onKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
   };
@@ -56,6 +59,7 @@ export default function InputBox({ onSend, onStop, loading }) {
             <span className="h-3 w-3 rounded-sm bg-white" />
           </button>
         ) : (
+          // The Send button is disabled while the box is empty.
           <button
             type="submit"
             disabled={!text.trim()}
@@ -70,6 +74,7 @@ export default function InputBox({ onSend, onStop, loading }) {
       </div>
       <p className="mt-2 text-center text-[11px] text-slate-400">
         Enter to send · Shift+Enter for a new line
+        {/* Show a character counter only when the user is close to the limit (80%). */}
         {text.length > MAX_LENGTH * 0.8 && ` · ${text.length}/${MAX_LENGTH}`}
       </p>
     </form>
