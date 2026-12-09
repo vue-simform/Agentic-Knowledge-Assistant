@@ -4,7 +4,7 @@ import ConversationList from "../components/ConversationList.jsx";
 import { useChat } from "../hooks/useChat.js";
 
 export default function ChatPage() {
-  const { messages, conversations, conversationId, loading, send, newChat, selectConversation, removeConversation } =
+  const { messages, conversations, conversationId, loading, send, stop, retry, newChat, selectConversation, removeConversation } =
     useChat();
   return (
     <div className="flex h-full gap-4">
@@ -17,8 +17,8 @@ export default function ChatPage() {
         onDelete={removeConversation}
       />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <ChatWindow messages={messages} loading={loading} onSuggest={send} />
-        <InputBox onSend={send} disabled={loading} />
+        <ChatWindow messages={messages} loading={loading} onSuggest={send} onRetry={retry} />
+        <InputBox onSend={send} onStop={stop} loading={loading} />
       </div>
     </div>
   );

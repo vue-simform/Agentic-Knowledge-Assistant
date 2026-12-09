@@ -10,7 +10,7 @@ const SUGGESTIONS = [
 ];
 
 // Shows the list of chat messages (or a welcome screen when empty).
-export default function ChatWindow({ messages, loading, onSuggest }) {
+export default function ChatWindow({ messages, loading, onSuggest, onRetry }) {
   // A reference to an empty element at the bottom of the list.
   const endRef = useRef(null);
   // Whenever messages change, smoothly scroll down to the newest one.
@@ -52,7 +52,8 @@ export default function ChatWindow({ messages, loading, onSuggest }) {
     <div className="flex-1 overflow-auto bg-slate-50/60 px-4 py-5 sm:px-6">
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         {messages.map((m, i) => (
-          <MessageBubble key={i} message={m} />
+          // Only the last message can be retried, and only while nothing is running.
+          <MessageBubble key={i} message={m} onRetry={i === messages.length - 1 && !loading ? onRetry : undefined} />
         ))}
         <div ref={endRef} />
       </div>

@@ -9,7 +9,7 @@ import { errorHandler } from "./middleware/errorHandler.js";
 const app = express();
 
 app.use(cors()); // Allow requests from other origins (e.g. the React app).
-app.use(express.json()); // Automatically read JSON request bodies into req.body.
+app.use(express.json({ limit: "100kb" })); // Read JSON request bodies into req.body (small limit: chat messages are short).
 app.use("/api", routes); // All our API endpoints start with /api.
 app.use(errorHandler); // Must be last: catches any error thrown by the routes above.
 

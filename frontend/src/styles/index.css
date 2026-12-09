@@ -1,5 +1,7 @@
 /* Tailwind CSS v4: one import pulls in everything. Styling lives in the components as utility classes. */
 @import "tailwindcss";
+/* Nice default styling for rendered markdown (lists, code, tables) in assistant answers. */
+@plugin "@tailwindcss/typography";
 
 /* Page-wide font and background. */
 @layer base {

@@ -1,8 +1,11 @@
 import { z } from "zod";
 import * as svc from "../services/chat.service.js";
+import { friendlyError } from "../utils/friendlyError.js";
+
+export const MAX_MESSAGE_LENGTH = 4000;
 
 const bodySchema = z.object({
-  message: z.string().trim().min(1),
+  message: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
   conversationId: z.string().nullish(),
 });
 
@@ -53,7 +56,7 @@ export async function chatStream(req, res) {
   } catch (err) {
     if (!abort.signal.aborted) {
       console.error("[chat stream error]", err);
-      emit("error", { message: String(err.message || "Something went wrong").slice(0, 300) });
+      emit("error", { message: friendlyError(err).message });
     }
   } finally {
     res.end();

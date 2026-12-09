@@ -65,7 +65,7 @@ export async function run(conv, message, emit = () => {}, signal) {
           for (const call of m.tool_calls) {
             const step = { id: call.id, name: call.name, args: call.args, status: "running" };
             steps.set(call.id, step);
-            emit("step", step);
+            emit("step", { ...step }); // a copy: `step` is updated again when the tool finishes
           }
         } else if (node === "model_request") {
           answer = textOf(m.content).trim();
@@ -78,7 +78,7 @@ export async function run(conv, message, emit = () => {}, signal) {
           if (step) {
             step.status = m.status === "error" ? "error" : "done";
             step.output = clip(output, OUTPUT_PREVIEW);
-            emit("step", step);
+            emit("step", { ...step }); // a copy: `step` is updated again when the tool finishes
           }
         }
       }
