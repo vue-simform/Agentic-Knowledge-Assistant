@@ -76,7 +76,6 @@ Agentic-Knowledge-Assistant/
 │       │   ├── documents/       Upload panel, document list, useDocuments hook
 │       │   └── layout/          Header, sidebar, page wrapper
 │       └── shared/              API client used by every module
-├── docs/                        Extra documentation (empty for now)
 ├── package.json                 Root scripts
 └── pnpm-workspace.yaml          Links backend + frontend into one workspace
 ```
