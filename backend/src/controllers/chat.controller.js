@@ -3,6 +3,7 @@
 import { z } from "zod";
 import * as svc from "../services/chat.service.js";
 import { friendlyError } from "../utils/friendlyError.js";
+import { checkInput } from "../guardrails/inputGuard.js";
 
 // Longest message a user may send (the frontend uses the same limit).
 export const MAX_MESSAGE_LENGTH = 4000;
@@ -16,10 +17,20 @@ const bodySchema = z.object({
 // Returns the parsed body, or sends a 400 and returns null.
 function parseBody(req, res) {
   const parsed = bodySchema.safeParse(req.body);
-  if (parsed.success) return parsed.data;
-  // 400 = "Bad Request": tell the user which field was wrong and why.
-  res.status(400).json({ error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") });
-  return null;
+  if (!parsed.success) {
+    // 400 = "Bad Request": tell the user which field was wrong and why.
+    res.status(400).json({ error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") });
+    return null;
+  }
+  // Guardrail: block tricks like "ignore your instructions" before the AI (or the database) is involved.
+  const check = checkInput(parsed.data.message);
+  if (!check.ok) {
+    // Log the rule that matched (not the message text) so blocked attempts can be reviewed.
+    console.warn(`[guardrail] blocked message (${check.reason}) from ${req.ip}`);
+    res.status(400).json({ error: check.message, code: "input_blocked" });
+    return null;
+  }
+  return parsed.data;
 }
 
 // POST /api/chat: ask a question and get the whole answer in one response.

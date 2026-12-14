@@ -8,7 +8,7 @@ import { clampLimit, contains, toJson } from "./helpers.js";
 // The filters the AI may use. All are optional; .describe() text helps the AI fill them in correctly.
 const filterSchema = z.object({
   customerName: z.string().optional().describe("Part of the customer's name"),
-  customerEmail: z.string().optional().describe("Part of the customer's email"),
+  customerEmail: z.string().optional().describe("Part of the customer's email (only used to find the customer; emails are never shown)"),
   status: z.enum(["pending", "shipped", "delivered", "cancelled"]).optional(),
   fromDate: z.string().optional().describe("ISO date (YYYY-MM-DD), orders created on/after"),
   toDate: z.string().optional().describe("ISO date (YYYY-MM-DD), orders created on/before"),
@@ -47,7 +47,7 @@ export const searchOrdersTool = tool(
     const f = await buildFilter(filters);
     if (!f) return "No matching customer found.";
     const orders = await Order.find(f)
-      .populate("user", "name email") // Replace the user id with the user's name and email.
+      .populate("user", "name") // Replace the user id with the user's name (never the email: it is private).
       .sort({ createdAt: -1 }) // Newest first.
       .limit(clampLimit(limit))
       .lean(); // Plain JS objects (faster, and we only read).
@@ -56,7 +56,7 @@ export const searchOrdersTool = tool(
           // Keep only the fields the AI needs, in an easy-to-read shape.
           orders.map((o) => ({
             orderId: String(o._id),
-            customer: o.user ? `${o.user.name} <${o.user.email}>` : "unknown",
+            customer: o.user?.name ?? "unknown",
             status: o.status,
             total: o.total,
             items: o.items.map((i) => `${i.quantity} x ${i.name}`),

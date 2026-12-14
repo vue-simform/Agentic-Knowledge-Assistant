@@ -7,7 +7,7 @@ import { clampLimit, contains, toJson } from "./helpers.js";
 // The filters the AI may use. All are optional; .describe() text helps the AI fill them in correctly.
 const filterSchema = z.object({
   name: z.string().optional().describe("Part of the user's name"),
-  email: z.string().optional().describe("Part of the user's email"),
+  email: z.string().optional().describe("Part of the user's email (only used to find a user; emails are never shown)"),
   role: z.enum(["admin", "staff", "customer"]).optional(),
   city: z.string().optional(),
 });
@@ -27,13 +27,15 @@ export const searchUsersTool = tool(
   // Runs when the AI calls the tool. "limit" is split off; the rest are filters.
   async ({ limit, ...filters }) => {
     // select() returns only these fields; lean() gives plain JS objects (faster, and we only read).
-    const users = await User.find(buildFilter(filters)).select("name email role city createdAt").limit(clampLimit(limit)).lean();
+    // The email is deliberately NOT selected: it is private, so the AI never sees it.
+    const users = await User.find(buildFilter(filters)).select("name role city createdAt").limit(clampLimit(limit)).lean();
     return users.length ? toJson(users) : "No users found.";
   },
   {
     name: "search_users", // The name the AI uses to call this tool.
     // The AI reads this description to decide WHEN to use the tool.
-    description: "Look up users in the database by name, email, role or city. Returns user records.",
+    description:
+      "Look up users in the database by name, email, role or city. Returns name, role and city. Email addresses are private and are never returned.",
     schema: filterSchema.extend({ limit: z.number().int().optional().describe("Max results (default 10, max 20)") }),
   }
 );
