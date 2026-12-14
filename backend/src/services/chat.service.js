@@ -3,6 +3,9 @@ import mongoose from "mongoose";
 import { getAgent } from "../langchain/agent.js";
 import { Conversation } from "../models/Conversation.model.js";
 import { textOf } from "../utils/text.js";
+import { stripWrapper } from "../guardrails/untrusted.js";
+import { withDeadline, agentRunConfig } from "../guardrails/limits.js";
+import { env } from "../config/env.js";
 
 const HISTORY_LIMIT = 20; // last N messages sent to the agent
 const OUTPUT_PREVIEW = 300; // how much of each tool result we keep for the "steps" view
@@ -34,8 +37,21 @@ export const prepare = (message, conversationId) => loadOrCreate(conversationId,
  *   "reset"  {}         – the text so far was just thinking-out-loud before a tool call; clear it
  *   "step"   { id, name, args, status, output? } – a tool started ("running") or finished ("done"/"error")
  * Saves the exchange to the conversation and returns the final result.
+ * Guardrail: one question may take at most env.requestTimeoutMs; after that it stops with a TimeoutError.
  */
 export async function run(conv, message, emit = () => {}, signal) {
+  const deadline = withDeadline(signal, env.requestTimeoutMs);
+  try {
+    return await runAgent(conv, message, emit, deadline.signal);
+  } catch (err) {
+    // The timer (not the user's Stop button) cancelled the run: report it as a clear timeout error.
+    if (deadline.timedOut()) throw Object.assign(new Error("The request took too long"), { name: "TimeoutError" });
+    throw err;
+  }
+}
+
+// The real work of run(): streams the agent's answer and saves the exchange.
+async function runAgent(conv, message, emit, signal) {
   // Give the agent the recent messages so it understands follow-up questions.
   const history = conv.messages.slice(-HISTORY_LIMIT).map(({ role, content }) => ({ role, content }));
 
@@ -45,7 +61,7 @@ export async function run(conv, message, emit = () => {}, signal) {
   // `signal` lets us cancel the run when the user presses Stop.
   const stream = await getAgent().stream(
     { messages: [...history, { role: "user", content: message }] },
-    { streamMode: ["messages", "updates"], signal }
+    { streamMode: ["messages", "updates"], signal, ...agentRunConfig() }
   );
 
   const steps = new Map(); // tool call id -> step
@@ -95,7 +111,7 @@ export async function run(conv, message, emit = () => {}, signal) {
           const step = steps.get(m.tool_call_id);
           if (step) {
             step.status = m.status === "error" ? "error" : "done";
-            step.output = clip(output, OUTPUT_PREVIEW);
+            step.output = clip(stripWrapper(output), OUTPUT_PREVIEW); // without the <untrusted_data> tags
             emit("step", { ...step }); // a copy, so later changes to `step` don't affect what was sent
           }
         }
