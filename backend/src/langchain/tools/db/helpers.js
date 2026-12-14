@@ -14,7 +14,7 @@ export const contains = (value) => ({
 export const clampLimit = (n) => Math.min(Math.max(n ?? 10, 1), MAX_LIMIT);
 
 // Privacy: matches anything that looks like an email address (e.g. name@example.com).
-const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+export const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 
 /** Replaces every email address in the text with "[email hidden]". */
 export const hideEmails = (text) => text.replace(EMAIL, "[email hidden]");
