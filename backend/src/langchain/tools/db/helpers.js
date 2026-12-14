@@ -13,5 +13,13 @@ export const contains = (value) => ({
 // Keeps the requested number of rows between 1 and MAX_LIMIT (default is 10).
 export const clampLimit = (n) => Math.min(Math.max(n ?? 10, 1), MAX_LIMIT);
 
+// Privacy: matches anything that looks like an email address (e.g. name@example.com).
+const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+
+/** Replaces every email address in the text with "[email hidden]". */
+export const hideEmails = (text) => text.replace(EMAIL, "[email hidden]");
+
 // Converts data to readable JSON text (2-space indent) for the AI to read.
-export const toJson = (data) => JSON.stringify(data, null, 2);
+// Emails are always removed here, so a tool can never hand one to the AI by accident,
+// even if someone adds a new tool later and forgets to leave the field out.
+export const toJson = (data) => hideEmails(JSON.stringify(data, null, 2));
