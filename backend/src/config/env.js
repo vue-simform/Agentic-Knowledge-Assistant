@@ -23,4 +23,9 @@ export const env = {
   embeddingDimensions: Number(process.env.EMBEDDING_DIMENSIONS) || 768, // Length of each vector.
   chunksCollection: "chunks", // MongoDB collection that stores the text pieces.
   vectorIndexName: process.env.VECTOR_INDEX_NAME || "vector_index", // Name of the Atlas search index.
+  // Limits for ONE question (see guardrails/limits.js). They stop a confused AI from looping and costing money.
+  maxModelCalls: Number(process.env.MAX_MODEL_CALLS) || 8, // How many times the AI may "think" (hard stop).
+  maxToolCalls: Number(process.env.MAX_TOOL_CALLS) || 6, // How many tool calls in total.
+  maxWebSearches: Number(process.env.MAX_WEB_SEARCHES) || 2, // Web searches cost money, so they get a smaller limit.
+  requestTimeoutMs: Number(process.env.REQUEST_TIMEOUT_MS) || 60_000, // Longest time one question may take.
 };

@@ -3,6 +3,10 @@ import mongoose from "mongoose";
 import { getAgent } from "../langchain/agent.js";
 import { Conversation } from "../models/Conversation.model.js";
 import { textOf } from "../utils/text.js";
+import { stripWrapper } from "../guardrails/untrusted.js";
+import { withDeadline, agentRunConfig } from "../guardrails/limits.js";
+import { redactPII, createRedactor } from "../guardrails/outputGuard.js";
+import { env } from "../config/env.js";
 
 const HISTORY_LIMIT = 20; // last N messages sent to the agent
 const OUTPUT_PREVIEW = 300; // how much of each tool result we keep for the "steps" view
@@ -34,8 +38,21 @@ export const prepare = (message, conversationId) => loadOrCreate(conversationId,
  *   "reset"  {}         – the text so far was just thinking-out-loud before a tool call; clear it
  *   "step"   { id, name, args, status, output? } – a tool started ("running") or finished ("done"/"error")
  * Saves the exchange to the conversation and returns the final result.
+ * Guardrail: one question may take at most env.requestTimeoutMs; after that it stops with a TimeoutError.
  */
 export async function run(conv, message, emit = () => {}, signal) {
+  const deadline = withDeadline(signal, env.requestTimeoutMs);
+  try {
+    return await runAgent(conv, message, emit, deadline.signal);
+  } catch (err) {
+    // The timer (not the user's Stop button) cancelled the run: report it as a clear timeout error.
+    if (deadline.timedOut()) throw Object.assign(new Error("The request took too long"), { name: "TimeoutError" });
+    throw err;
+  }
+}
+
+// The real work of run(): streams the agent's answer and saves the exchange.
+async function runAgent(conv, message, emit, signal) {
   // Give the agent the recent messages so it understands follow-up questions.
   const history = conv.messages.slice(-HISTORY_LIMIT).map(({ role, content }) => ({ role, content }));
 
@@ -45,13 +62,14 @@ export async function run(conv, message, emit = () => {}, signal) {
   // `signal` lets us cancel the run when the user presses Stop.
   const stream = await getAgent().stream(
     { messages: [...history, { role: "user", content: message }] },
-    { streamMode: ["messages", "updates"], signal }
+    { streamMode: ["messages", "updates"], signal, ...agentRunConfig() }
   );
 
   const steps = new Map(); // tool call id -> step
   const sources = new Set(); // names of the documents the answer came from (a Set avoids duplicates)
   let streamed = ""; // text of the current model turn
   let answer = ""; // the final answer text
+  const redactor = createRedactor(); // hides emails/phones/card numbers in the text we send out
 
   // Each item from the stream is a [mode, data] pair.
   for await (const [mode, data] of stream) {
@@ -63,7 +81,8 @@ export async function run(conv, message, emit = () => {}, signal) {
       const text = textOf(chunk.content);
       if (text) {
         streamed += text;
-        emit("token", { text }); // Send this piece to the browser right away.
+        const safe = redactor.push(text); // private values are hidden; a few characters are held back
+        if (safe) emit("token", { text: safe }); // Send this piece to the browser right away.
       }
       continue;
     }
@@ -75,6 +94,7 @@ export async function run(conv, message, emit = () => {}, signal) {
           // The model chose tools. Anything it said before that is not the answer.
           if (streamed) emit("reset", {});
           streamed = "";
+          redactor.reset();
           // Tell the browser about each tool that is about to run.
           for (const call of m.tool_calls) {
             const step = { id: call.id, name: call.name, args: call.args, status: "running" };
@@ -83,7 +103,7 @@ export async function run(conv, message, emit = () => {}, signal) {
           }
         } else if (node === "model_request") {
           // The model replied without calling a tool: this is the final answer.
-          answer = textOf(m.content).trim();
+          answer = redactPII(textOf(m.content).trim());
         } else if (node === "tools" && m.type === "tool") {
           // A tool finished and returned its result.
           const output = textOf(m.content);
@@ -95,7 +115,7 @@ export async function run(conv, message, emit = () => {}, signal) {
           const step = steps.get(m.tool_call_id);
           if (step) {
             step.status = m.status === "error" ? "error" : "done";
-            step.output = clip(output, OUTPUT_PREVIEW);
+            step.output = clip(redactPII(stripWrapper(output)), OUTPUT_PREVIEW); // without the <untrusted_data> tags, private data hidden
             emit("step", { ...step }); // a copy, so later changes to `step` don't affect what was sent
           }
         }
@@ -103,8 +123,12 @@ export async function run(conv, message, emit = () => {}, signal) {
     }
   }
 
+  // Send the characters that were held back at the end of the answer.
+  const rest = redactor.flush();
+  if (rest) emit("token", { text: rest });
+
   // Use the final answer; if there is none, fall back to the streamed text, then to a default message.
-  answer ||= streamed.trim() || "Sorry, I could not produce an answer.";
+  answer ||= redactPII(streamed.trim()) || "Sorry, I could not produce an answer.";
   const stepList = [...steps.values()]; // Map -> plain array
 
   // Save both the question and the answer (with the tools used) in the database.

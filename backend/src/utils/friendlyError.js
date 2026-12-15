@@ -6,6 +6,13 @@ export function friendlyError(err) {
   // Small helper: true if the error text contains ANY of the given words.
   const has = (...words) => words.some((w) => raw.includes(w));
 
+  // Guardrail: the AI used up its allowed number of steps for one question (see guardrails/limits.js).
+  if (err?.name === "ModelCallLimitMiddlewareError" || err?.name === "ToolCallLimitExceededError")
+    return { status: 422, message: "This question needed too many steps, so I stopped. Please try a simpler or more specific question." };
+  // Guardrail: the question took longer than the time limit.
+  if (err?.name === "TimeoutError")
+    return { status: 504, message: "This is taking too long, so I stopped. Please try a simpler question or try again." };
+
   // Too many requests, or the usage quota is used up.
   if (has("429", "quota", "rate limit", "resource_exhausted", "too many requests"))
     return { status: 429, message: "The AI service is busy or its usage limit was reached. Please wait a minute and try again." };

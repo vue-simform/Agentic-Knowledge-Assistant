@@ -4,6 +4,7 @@ import { z } from "zod";
 // Tavily is a search service built for AI apps.
 import { TavilySearch } from "@langchain/tavily";
 import { env } from "../../config/env.js";
+import { wrapUntrusted } from "../../guardrails/untrusted.js";
 
 let tavily; // Cached so we only create it once.
 // Returns the Tavily client, creating it the first time it is needed.
@@ -14,13 +15,14 @@ function getTavily() {
 }
 
 // Turns Tavily's response into plain text for the AI to read.
-function format(res) {
+// Web pages can contain anything, so real results are marked as untrusted data (see guardrails/untrusted.js).
+export function formatWebResults(res) {
   if (typeof res === "string") return res; // Already text (e.g. an error message), use it as is.
   const lines = [];
   if (res.answer) lines.push(`Summary: ${res.answer}`);
   // One line per result: title, the first 400 characters of its content, and the link.
   for (const r of res.results ?? []) lines.push(`- ${r.title}: ${String(r.content ?? "").slice(0, 400)} (${r.url})`);
-  return lines.join("\n");
+  return lines.length ? wrapUntrusted("web", lines.join("\n")) : "";
 }
 
 export const webSearchTool = tool(
@@ -31,7 +33,7 @@ export const webSearchTool = tool(
       return "Web search is not configured (TAVILY_API_KEY is missing). Tell the user you cannot search the web right now.";
     }
     try {
-      const out = format(await getTavily().invoke({ query }));
+      const out = formatWebResults(await getTavily().invoke({ query }));
       return out.trim() || "The web search returned no results.";
     } catch (err) {
       // Don't crash the whole answer if the search service fails: log it and let the AI explain.
