@@ -3,8 +3,7 @@ import { z } from "zod";
 import { getVectorStore } from "../vectorStore.js";
 import { wrapUntrusted } from "../../guardrails/untrusted.js";
 
-// Formats the found passages as numbered text (with the file name) for the AI to read.
-// The text comes from uploaded files, so it is marked as untrusted data (see guardrails/untrusted.js).
+// Formats passages with file names, marked as untrusted data.
 export function formatPassages(docs) {
   const body = docs.map((d, i) => `[${i + 1}] (source: ${d.metadata?.source ?? "unknown"})\n${d.pageContent}`).join("\n\n");
   return wrapUntrusted("documents", body);

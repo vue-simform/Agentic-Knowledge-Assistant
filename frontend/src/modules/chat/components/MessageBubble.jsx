@@ -1,5 +1,5 @@
 import { useState } from "react";
-// react-markdown turns markdown text (lists, bold, code, tables) into HTML; remark-gfm adds table support.
+// react-markdown renders markdown; remark-gfm adds tables.
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import AgentSteps from "./AgentSteps.jsx";
@@ -8,7 +8,7 @@ import AgentSteps from "./AgentSteps.jsx";
 function TypingDots() {
   return (
     <span className="flex items-center gap-1 py-1">
-      {/* Three dots; each starts its bounce a little later (0, 150, 300 ms) to make a wave. */}
+      {/* Three dots, each bouncing a bit later to make a wave. */}
       {[0, 150, 300].map((d) => (
         <span key={d} className="typing-dot h-2 w-2 rounded-full bg-slate-400" style={{ animationDelay: `${d}ms` }} />
       ))}
@@ -19,9 +19,7 @@ function TypingDots() {
 // Small text button under an answer (Copy / Try again).
 const actionBtn = "rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800";
 
-// One chat message. User messages sit on the right (indigo), assistant messages on the left (white).
-// Assistant messages render markdown, can show the tools the agent used, and fill in live while streaming.
-// `onRetry` is only passed for the last message, so a failed answer gets a "Try again" button.
+// One chat message (user right, assistant left). `onRetry` adds "Try again" on the last one.
 export default function MessageBubble({ message, onRetry }) {
   const [copied, setCopied] = useState(false); // True for a moment after "Copy" is clicked.
   const isUser = message.role === "user";
@@ -40,7 +38,7 @@ export default function MessageBubble({ message, onRetry }) {
     }
   };
 
-  // Bubble colours: indigo for the user, red for an error, white for a normal AI answer.
+  // Bubble colours: indigo = user, red = error, white = AI answer.
   const bubble = isUser
     ? "rounded-br-sm bg-indigo-600 text-white"
     : message.isError
@@ -69,12 +67,12 @@ export default function MessageBubble({ message, onRetry }) {
               // Plain text: whitespace-pre-wrap keeps the user's line breaks.
               <span className="whitespace-pre-wrap">{message.content}</span>
             ) : (
-              // react-markdown does not render raw HTML, so model output can't inject markup.
+              // No raw HTML is rendered, so output can't inject markup.
               <div className="prose prose-sm prose-slate max-w-none prose-p:my-1.5 prose-pre:my-2 prose-ul:my-1.5 prose-ol:my-1.5">
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
                   components={{
-                    // Wrap tables in a scrollable box so wide tables don't break the layout.
+                    // Scrollable wrapper so wide tables fit.
                     table: ({ node: _n, ...props }) => (
                       <div className="overflow-x-auto">
                         <table {...props} />

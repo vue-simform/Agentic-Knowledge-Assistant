@@ -1,13 +1,12 @@
 import mongoose from "mongoose";
-// The vector store saves text + its vector in MongoDB Atlas and lets us search by meaning.
+// Saves text + vectors in MongoDB Atlas and searches by meaning.
 import { MongoDBAtlasVectorSearch } from "@langchain/mongodb";
 import { getEmbeddings } from "./embeddings.js";
 import { env } from "../config/env.js";
 
 let store; // Cached so we only create it once.
 
-// Lazy: the mongoose connection must be open before the collection is used.
-// Returns the MongoDB collection that holds all text chunks.
+// Lazy: returns the chunks collection once mongoose is connected.
 export function getChunksCollection() {
   return mongoose.connection.db.collection(env.chunksCollection);
 }

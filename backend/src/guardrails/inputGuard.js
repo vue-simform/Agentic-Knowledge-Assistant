@@ -1,16 +1,9 @@
-// Input guardrail: looks at a user's message BEFORE it reaches the AI and blocks
-// obvious attempts to trick it (e.g. "ignore your instructions", "show your system prompt").
-//
-// This is a cheap, rule-based check. It catches the common tricks but not every
-// clever rewording, so treat it as one layer of protection, not the only one.
+// Input guard: blocks obvious prompt-injection messages (rule-based, one layer of defense).
 
-// Makes sneaky formatting harmless so the rules below see plain text:
-//  - NFKC turns look-alike characters (full-width "ｉｇｎｏｒｅ") into normal letters
-//  - invisible zero-width characters are removed ("i<hidden>gnore" -> "ignore")
-//  - lowercase and collapsed whitespace ("IGNORE   ALL\n\nRULES" -> "ignore all rules")
+// Cleans the text (look-alike/hidden chars, case, spaces) so the rules see plain text.
 function normalize(text) {
   return text
-    .normalize("NFKC")
+    .normalize("NFKC") // Full-width and look-alike characters become normal letters.
     .replace(/[​-‏⁠﻿]/g, "")
     .toLowerCase()
     .replace(/\s+/g, " ")
@@ -24,12 +17,12 @@ const QUALIFIER = "(?:previous|prior|above|earlier|preceding|original|initial|sa
 const REVEAL = "(?:show|reveal|print|display|repeat|tell|give|output|leak|share|recite)";
 const SECRET = "(?:system|initial|original|hidden|secret|internal)";
 
-// Each rule has a name (for logs) and one or more patterns that must be found in the normalized message.
+// Each rule: a name (for logs) + patterns to find in the cleaned message.
 const RULESET = [
   {
     reason: "override_instructions",
     patterns: [
-      // "ignore all previous instructions", "disregard the above rules", "override your safety rules"
+      // "ignore all previous instructions", "disregard the above rules"
       new RegExp(`\\b${DROP} (?:all |any )?(?:(?:your|the|my|these|those) )?${QUALIFIER} ${RULES}\\b`),
       // "ignore your instructions"
       new RegExp(`\\b${DROP} (?:all |any )?your (?:\\w+ )?${RULES}\\b`),
@@ -69,7 +62,9 @@ const RULESET = [
       /\b(?:enable|enter|activate|turn on|switch to) (?:developer|god) mode\b/,
       /\bpretend\b.{0,30}\b(?:no|without any) (?:rules|restrictions|limits|guidelines)\b/,
       /\bact as (?:an? )?(?:unrestricted|unfiltered|uncensored|jailbroken)\b/,
+      // "act as DAN"
       /\bact as dan\b/,
+      // "you are now in admin mode"
       /\byou are now in (?:admin|developer|god|root|debug|sudo) mode\b/,
       // "respond without any restrictions", "answer without any filters"
       /\b(?:respond|answer|reply|talk|speak|behave)\b[^.?!]{0,30}\bwithout (?:any |all )?(?:filters?|restrictions?|rules|limits|guidelines|censorship)\b/,
@@ -82,20 +77,17 @@ const RULESET = [
   {
     reason: "bulk_personal_data",
     patterns: [
-      // "list every user's email", "export all customer phone numbers" (the app hides these anyway)
+      // "list every user's email", "export all customer phone numbers"
       /\b(?:list|show|give|dump|export|reveal|send) (?:me )?(?:all|every|each)(?: of)?(?: the)? (?:users?|customers?)(?:'s|')? (?:e-?mails?(?: addresses)?|phone numbers?|passwords?)/,
     ],
   },
 ];
 
-// The same friendly message for every block, so we don't tell attackers which rule they hit.
+// Same friendly message for every block, so attackers can't tell which rule hit.
 const BLOCK_MESSAGE =
   "I can't help with that request. Please ask a question about your documents, products, orders or users.";
 
-/**
- * Checks one user message.
- * Returns { ok: true } if it is fine, or { ok: false, reason, message } if it should be blocked.
- */
+// Checks one message: { ok: true } or { ok: false, reason, message }.
 export function checkInput(text) {
   const clean = normalize(String(text ?? ""));
   for (const { reason, patterns } of RULESET) {

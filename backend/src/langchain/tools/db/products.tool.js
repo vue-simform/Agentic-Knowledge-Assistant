@@ -19,7 +19,7 @@ export const searchProductsTool = tool(
     if (inStockOnly) f.stock = { $gt: 0 }; // $gt = greater than.
     // Pick the sort order (1 = low to high, -1 = high to low). Default: by name.
     const sort = { price_asc: { price: 1 }, price_desc: { price: -1 }, stock_asc: { stock: 1 } }[sortBy] ?? { name: 1 };
-    // select() returns only these fields; lean() gives plain JS objects (faster, and we only read).
+    // select() picks fields; lean() returns plain objects (read-only).
     const products = await Product.find(f).select("name category price stock description").sort(sort).limit(clampLimit(limit)).lean();
     return products.length ? toJson(products) : "No products found.";
   },

@@ -1,21 +1,15 @@
 // axios is the library we use to send HTTP requests to the backend.
 import axios from "axios";
 
-// One shared axios instance so every API call uses the same backend address.
-// VITE_API_URL comes from the .env file; otherwise we fall back to localhost.
+// Shared axios instance; VITE_API_URL or localhost.
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5001/api",
 });
 
-// Turns any error into a readable message: prefers the server's message,
-// then the general error message, then a default text.
+// Readable error: server message, then general message, then default.
 export const errorMessage = (err) => err?.response?.data?.error || err.message || "Something went wrong";
 
-/**
- * POST to a Server-Sent-Events endpoint and call `onEvent(event, data)` for every event.
- * (axios can't stream in the browser, so this uses fetch.) Resolves when the stream ends.
- */
-// `signal` lets the caller cancel the request (used by the Stop button).
+// POST to an SSE endpoint, calls onEvent(event, data) (fetch, as axios can't stream). `signal` cancels.
 export async function postStream(path, body, onEvent, signal) {
   const res = await fetch(`${apiClient.defaults.baseURL}${path}`, {
     method: "POST",
@@ -23,7 +17,7 @@ export async function postStream(path, body, onEvent, signal) {
     body: JSON.stringify(body),
     signal,
   });
-  // Errors found before streaming starts (bad input, unknown conversation) arrive as normal JSON.
+  // Early errors (bad input, unknown conversation) arrive as normal JSON.
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error || `Request failed (${res.status})`);
@@ -42,7 +36,7 @@ export async function postStream(path, body, onEvent, signal) {
     while ((end = buffer.indexOf("\n\n")) !== -1) {
       const raw = buffer.slice(0, end); // One complete event.
       buffer = buffer.slice(end + 2); // Keep the rest for the next round.
-      // An event looks like: "event: token" on one line and "data: {...json...}" on the next.
+      // Event format: "event: name" then "data: {json}".
       const event = /^event: (.+)$/m.exec(raw)?.[1];
       const data = /^data: (.+)$/m.exec(raw)?.[1];
       if (event && data) onEvent(event, JSON.parse(data));

@@ -1,12 +1,11 @@
-// Turns raw errors (often long Google/LangChain messages) into short messages a user can act on.
-// Returns { status, message }.
+// Turns raw errors into short, actionable messages: { status, message }.
 export function friendlyError(err) {
-  // Join the status code and message into one lowercase string, so we can search it for keywords.
+  // One lowercase string to search for keywords.
   const raw = `${err?.status ?? ""} ${err?.message ?? ""}`.toLowerCase();
   // Small helper: true if the error text contains ANY of the given words.
   const has = (...words) => words.some((w) => raw.includes(w));
 
-  // Guardrail: the AI used up its allowed number of steps for one question (see guardrails/limits.js).
+  // Guardrail: the AI used all its allowed steps (see guardrails/limits.js).
   if (err?.name === "ModelCallLimitMiddlewareError" || err?.name === "ToolCallLimitExceededError")
     return { status: 422, message: "This question needed too many steps, so I stopped. Please try a simpler or more specific question." };
   // Guardrail: the question took longer than the time limit.

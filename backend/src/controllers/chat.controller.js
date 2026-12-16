@@ -1,5 +1,4 @@
-// Controllers read the HTTP request, call the service, and send back the response.
-// zod checks that incoming data has the shape we expect.
+// Reads the HTTP request, calls the service, sends the response (zod checks input).
 import { z } from "zod";
 import * as svc from "../services/chat.service.js";
 import { friendlyError } from "../utils/friendlyError.js";
@@ -22,10 +21,10 @@ function parseBody(req, res) {
     res.status(400).json({ error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") });
     return null;
   }
-  // Guardrail: block tricks like "ignore your instructions" before the AI (or the database) is involved.
+  // Guardrail: block prompt-injection messages before they reach the AI.
   const check = checkInput(parsed.data.message);
   if (!check.ok) {
-    // Log the rule that matched (not the message text) so blocked attempts can be reviewed.
+    // Log the matched rule, not the message text.
     console.warn(`[guardrail] blocked message (${check.reason}) from ${req.ip}`);
     res.status(400).json({ error: check.message, code: "input_blocked" });
     return null;
@@ -40,15 +39,11 @@ export async function chat(req, res) {
   res.json(await svc.ask(body.message, body.conversationId ?? undefined));
 }
 
-/**
- * Streaming chat using Server-Sent Events (SSE).
- * Events: meta, token, reset, step, done, error.
- */
-// POST /api/chat/stream: like chat(), but sends the answer piece by piece as it is written.
+// POST /api/chat/stream: SSE events meta, token, reset, step, done, error.
 export async function chatStream(req, res) {
   const body = parseBody(req, res);
   if (!body) return;
-  // Validation / "not found" errors are thrown here, before streaming starts, so they are normal JSON errors.
+  // Thrown before streaming starts, so these are normal JSON errors.
   const conv = await svc.prepare(body.message, body.conversationId ?? undefined);
 
   // These headers tell the browser "this is a live stream, keep the connection open".
@@ -65,7 +60,7 @@ export async function chatStream(req, res) {
     if (!res.writableFinished) abort.abort();
   });
 
-  // Sends one event to the browser. SSE format: "event: name", "data: json", then a blank line.
+  // Sends one SSE event.
   const emit = (event, data) => {
     if (!res.writableEnded) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
   };

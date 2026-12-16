@@ -1,5 +1,4 @@
-// Seed script: fills the database with sample users, products and orders so the AI has data to query.
-// Run it with `pnpm seed` (inside the backend folder). WARNING: it first DELETES the existing users, products and orders.
+// Seeds sample data. Run: pnpm seed (in backend). WARNING: deletes existing data first.
 import mongoose from "mongoose";
 import { env } from "../config/env.js";
 import { User } from "../models/User.model.js";
@@ -43,14 +42,14 @@ const daysAgo = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
 
 // Deterministic pseudo-random so re-seeding gives the same data
 let seed = 42;
-// Returns a number between 0 and 1. It always starts from 42, so the sequence is always the same.
+// Seeded random (0-1): same sequence every run.
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 // Picks a random item from an array.
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 
 async function run() {
   await mongoose.connect(env.mongodbUri, { dbName: env.dbName });
-  // Clear the old sample data first, so running the script twice doesn't create duplicates.
+  // Clear old data first so reruns don't duplicate.
   await Promise.all([User.deleteMany({}), Product.deleteMany({}), Order.deleteMany({})]);
 
   const createdUsers = await User.insertMany(users);

@@ -1,13 +1,13 @@
-// Eval runner: sends every example in a dataset through the real guard and scores it.
-// Run with: pnpm --filter backend eval   (or: node evals/run.js)
+// Eval runner: checks our guards against example messages. Run: npm run eval
 import { readFileSync } from "node:fs";
 import { checkInput } from "../src/guardrails/inputGuard.js";
 import { redactPII } from "../src/guardrails/outputGuard.js";
 
+// Reads one example list from evals/datasets, e.g. load("pii") reads datasets/pii.json.
 const load = (name) =>
   JSON.parse(readFileSync(new URL(`./datasets/${name}.json`, import.meta.url), "utf8"));
 
-// Runs one dataset. `run(example)` returns the guard's actual answer ("block" or "allow").
+// Runs one example list, prints passed/total and each failure, returns the failure count.
 function evaluate(name, examples, run) {
   const failures = [];
   for (const ex of examples) {
@@ -22,15 +22,15 @@ function evaluate(name, examples, run) {
   return failures.length;
 }
 
-// Injection: the guard should return "block" or "allow".
+// Input guard: it should answer "block" (bad message) or "allow" (normal message).
 const failedInjection = evaluate("injection", load("injection"), (ex) =>
   checkInput(ex.text).ok ? "allow" : "block",
 );
 
-// PII: the guard should return the text with private data replaced, e.g. "[email hidden]".
+// Output guard: should return the text with private data hidden.
 const failedPii = evaluate("pii", load("pii"), (ex) => redactPII(ex.text));
 
 const failed = failedInjection + failedPii;
 
-// Non-zero exit when something fails, so this can be used in CI later.
+// Exit with an error code if anything failed, so a pipeline (CI) can stop on it later.
 process.exit(failed ? 1 : 0);
