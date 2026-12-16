@@ -28,8 +28,7 @@ export async function ingestUpload(file) {
     await doc.save();
     throw err;
   } finally {
-    // Always delete the temporary upload, whether it worked or not.
-    // .catch(() => {}) ignores errors if the file is already gone.
+    // Always delete the temp upload (ignore errors if already gone).
     await fs.unlink(file.path).catch(() => {});
   }
   await doc.save(); // Save the "ready" status and chunk count.

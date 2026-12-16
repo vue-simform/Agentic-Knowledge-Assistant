@@ -1,5 +1,4 @@
-/** LangChain message content can be a string or an array of content blocks. */
-// Always returns plain text, whichever of the two forms we receive.
+// LangChain content can be a string or blocks; always returns plain text.
 export const textOf = (content) =>
   typeof content === "string"
     ? content // Already plain text.

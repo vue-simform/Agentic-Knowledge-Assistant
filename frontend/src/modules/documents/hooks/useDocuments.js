@@ -9,8 +9,7 @@ export function useDocuments() {
   const [uploading, setUploading] = useState(false); // True while a file is uploading.
   const [error, setError] = useState(null); // Error message to display, if any.
 
-  // Fetches the latest documents from the server.
-  // useCallback keeps the same function between renders, so useEffect below runs only once.
+  // Loads the latest documents (useCallback keeps it stable so the effect runs once).
   const refresh = useCallback(async () => {
     setLoading(true);
     try {

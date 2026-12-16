@@ -3,9 +3,9 @@
 // The most rows a tool may return, so one answer never pulls in the whole collection.
 export const MAX_LIMIT = 20;
 
-/** Case-insensitive "contains" regex with user input escaped (prevents regex injection). */
+// Case-insensitive "contains" regex, input escaped (prevents regex injection).
 export const contains = (value) => ({
-  // Put a backslash before special regex characters (. * + ? etc.) so they are matched as plain text.
+  // Escape regex special characters so they match as plain text.
   $regex: String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
   $options: "i", // "i" = ignore upper/lower case.
 });
@@ -19,7 +19,5 @@ export const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 /** Replaces every email address in the text with "[email hidden]". */
 export const hideEmails = (text) => text.replace(EMAIL, "[email hidden]");
 
-// Converts data to readable JSON text (2-space indent) for the AI to read.
-// Emails are always removed here, so a tool can never hand one to the AI by accident,
-// even if someone adds a new tool later and forgets to leave the field out.
+// Readable JSON for the AI. Emails are always removed here, so no tool can leak one.
 export const toJson = (data) => hideEmails(JSON.stringify(data, null, 2));

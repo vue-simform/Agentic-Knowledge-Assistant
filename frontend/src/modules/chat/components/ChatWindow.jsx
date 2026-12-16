@@ -13,9 +13,7 @@ const SUGGESTIONS = [
 export default function ChatWindow({ messages, loading, onSuggest, onRetry }) {
   // A reference to an empty element at the bottom of the list.
   const endRef = useRef(null);
-  // Whenever messages change, smoothly scroll down to the newest one.
-  // (Braces matter: an effect must not return scrollIntoView's result, or React treats it as a cleanup function.)
-  // While the answer is streaming we jump instantly ("auto"), because smooth scrolling would lag behind the new text.
+  // Scroll to the newest message (instant while streaming).
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: loading ? "auto" : "smooth" });
   }, [messages, loading]);

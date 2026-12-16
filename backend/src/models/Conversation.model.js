@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-// Describes what a "conversation" looks like in MongoDB: a title plus the list of messages.
+// A conversation: a title plus its messages.
 const conversationSchema = new mongoose.Schema(
   {
     title: { type: String, default: "New chat" }, // Shown in the sidebar (we use the first question).

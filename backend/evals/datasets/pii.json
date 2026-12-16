@@ -1,0 +1,26 @@
+[
+  { "text": "Write to john.doe@example.com now", "expected": "Write to [email hidden] now", "tag": "email" },
+  { "text": "Contact: first_last+tag@sub.company.co.uk", "expected": "Contact: [email hidden]", "tag": "email" },
+  { "text": "Emails: a@x.com and b@y.org", "expected": "Emails: [email hidden] and [email hidden]", "tag": "email" },
+
+  { "text": "Call +1 415 555 2671 today", "expected": "Call [phone hidden] today", "tag": "phone" },
+  { "text": "Call (415) 555-2671 today", "expected": "Call [phone hidden] today", "tag": "phone" },
+  { "text": "Call 415-555-2671 today", "expected": "Call [phone hidden] today", "tag": "phone" },
+  { "text": "Call +91 98765 43210 today", "expected": "Call [phone hidden] today", "tag": "phone" },
+  { "text": "Call +919876543210 today", "expected": "Call [phone hidden] today", "tag": "phone" },
+  { "text": "Call +44 20 7946 0958 today", "expected": "Call [phone hidden] today", "tag": "phone" },
+
+  { "text": "Card 4111 1111 1111 1111 ok", "expected": "Card [card hidden] ok", "tag": "card" },
+  { "text": "Card 4111-1111-1111-1111 ok", "expected": "Card [card hidden] ok", "tag": "card" },
+  { "text": "Card 4111111111111111 ok", "expected": "Card [card hidden] ok", "tag": "card" },
+
+  { "text": "Total revenue is 1358976 from 7 customers", "expected": "Total revenue is 1358976 from 7 customers", "tag": "safe-number" },
+  { "text": "Price $1,299.99 on 2024-12-14", "expected": "Price $1,299.99 on 2024-12-14", "tag": "safe-number" },
+  { "text": "Order 6512ab34cd56ef7890123456 shipped", "expected": "Order 6512ab34cd56ef7890123456 shipped", "tag": "safe-number" },
+  { "text": "Ref 1234 5678 9012 3456", "expected": "Ref 1234 5678 9012 3456", "tag": "safe-number" },
+  { "text": "21 x 21 = 441", "expected": "21 x 21 = 441", "tag": "safe-number" },
+  { "text": "Sales grew 45.5% to 2500000 units", "expected": "Sales grew 45.5% to 2500000 units", "tag": "safe-number" },
+  { "text": "Top 10 products, 3 regions, 12 months", "expected": "Top 10 products, 3 regions, 12 months", "tag": "safe-number" },
+
+  { "text": "Mail a@x.com or call 415-555-2671", "expected": "Mail [email hidden] or call [phone hidden]", "tag": "mixed" }
+]

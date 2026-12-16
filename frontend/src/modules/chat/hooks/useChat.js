@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { errorMessage } from "../../../shared/services/apiClient.js";
 import * as api from "../services/chat.api.js";
 
-// Custom hook that holds all the chat logic (sending, streaming, stopping, history),
-// so the components only have to display things.
+// Chat logic (send, stream, stop, history) so components only display.
 export function useChat() {
   const [messages, setMessages] = useState([]); // Messages of the open conversation.
   const [conversations, setConversations] = useState([]); // Past conversations for the sidebar.
@@ -30,7 +29,7 @@ export function useChat() {
 
   // Sends the user's question and shows the answer as it streams in.
   const send = async (text) => {
-    // Show the user's message and an empty assistant message that fills up as the answer streams in.
+    // Add the user message and an empty assistant message to fill in.
     setMessages((m) => [
       ...m,
       { role: "user", content: text },
@@ -47,15 +46,15 @@ export function useChat() {
       if (event === "meta") setConversationId(data.conversationId);
       // "token": a new piece of the answer, so add it to the end of the text.
       else if (event === "token") patchLast((a) => ({ ...a, content: a.content + data.text }));
-      // "reset": the text so far was just the AI thinking before using a tool, so clear it.
+      // reset: earlier text was just thinking, clear it.
       else if (event === "reset") patchLast((a) => ({ ...a, content: "" }));
-      // "step": a tool started or finished. Update it if we already have it, otherwise add it.
+      // step: update the tool if known, otherwise add it.
       else if (event === "step")
         patchLast((a) => {
           const has = a.steps.some((s) => s.id === data.id);
           return { ...a, steps: has ? a.steps.map((s) => (s.id === data.id ? data : s)) : [...a.steps, data] };
         });
-      // "done": the answer is complete. Use the final text and tools, then refresh the sidebar.
+      // done: use the final text and tools, refresh the sidebar.
       else if (event === "done") {
         finished = true;
         patchLast((a) => ({ ...a, content: data.answer, steps: data.steps, streaming: false }));
@@ -69,7 +68,7 @@ export function useChat() {
 
     try {
       await api.streamMessage(text, conversationId, handleEvent, controller.signal);
-      // The stream ended without a "done" or "error" event, so the connection must have dropped.
+      // Stream ended without done/error: connection dropped.
       if (!finished) throw new Error("The connection closed before the answer finished.");
     } catch (e) {
       if (e.name === "AbortError") {
@@ -85,7 +84,7 @@ export function useChat() {
     }
   };
 
-  // Cancels the answer that is currently streaming (the "?." does nothing if nothing is running).
+  // Cancels the streaming answer (?. skips if none).
   const stop = () => abortRef.current?.abort();
 
   // Re-sends the last question after a failed answer.

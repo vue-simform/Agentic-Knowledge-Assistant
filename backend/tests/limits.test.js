@@ -1,5 +1,4 @@
-// Tests for step 4: the AI may not run forever, call endless tools or cost endless money.
-// A scripted fake model (no Gemini, no MongoDB) plays an AI that never stops asking for tools.
+// Tests the AI can't loop forever: a fake model keeps asking for tools.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createAgent, tool } from "langchain";
@@ -26,7 +25,7 @@ function loopingModel(name) {
   return m;
 }
 
-// Builds an agent exactly like agent.js does (same limit rules), with a fake model and one test tool.
+// Agent built like agent.js, with a fake model and one test tool.
 function setup(toolName, limits) {
   const runs = { n: 0 };
   const model = loopingModel(toolName);
@@ -65,7 +64,7 @@ test("with the real default limits, a loop ends with OUR limit error, not LangGr
 });
 
 test("the model-call limit works at its real default size (needs the raised recursion cap)", async () => {
-  // Tool limit made huge so that only the model-call limit (default 8) can stop the loop.
+  // Huge tool limit, so only the model-call limit (default 8) stops the loop.
   const { model, agent, config } = setup("lookup", { maxModelCalls: 8, maxToolCalls: HIGH, maxWebSearches: HIGH });
   await assert.rejects(agent.invoke(ask, config), (err) => err.name === "ModelCallLimitMiddlewareError");
   assert.equal(model.callCount, 8);

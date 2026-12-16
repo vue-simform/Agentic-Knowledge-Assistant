@@ -1,7 +1,6 @@
 import { apiClient, postStream } from "../../../shared/services/apiClient.js";
 
-// Streams the answer: calls onEvent("token" | "reset" | "step" | "meta" | "done" | "error", data).
-// conversationId is null for a new chat. `signal` lets the Stop button cancel the request.
+// Streams the answer via onEvent(event, data). conversationId is null for a new chat; `signal` = Stop.
 export const streamMessage = (message, conversationId, onEvent, signal) =>
   postStream("/chat/stream", { message, conversationId }, onEvent, signal);
 

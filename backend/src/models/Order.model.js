@@ -5,8 +5,7 @@ const orderSchema = new mongoose.Schema(
   {
     // The customer who placed the order (a link to a document in the users collection).
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    // The products in this order. Name and price are copied in, so the order keeps its
-    // original values even if the product changes later.
+    // Name and price are copied, so old orders keep their values.
     items: [
       {
         product: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },

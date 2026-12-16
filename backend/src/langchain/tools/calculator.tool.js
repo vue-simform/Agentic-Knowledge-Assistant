@@ -4,8 +4,7 @@ import { z } from "zod";
 // mathjs is a library that safely evaluates math expressions like "(120 + 80) * 0.18".
 import { create, all } from "mathjs";
 
-// Sandboxed mathjs: disable anything that can parse/evaluate code or define units.
-// The AI (and so the user) decides the expression, so we must not let it run arbitrary code.
+// Sandboxed mathjs: no code parsing/evaluation, since the AI writes the expression.
 const math = create(all);
 const safeEvaluate = math.evaluate; // keep a reference before the exposed functions are disabled
 // Functions that are replaced below with ones that just throw an error.
@@ -20,10 +19,10 @@ export const calculatorTool = tool(
   async ({ expression }) => {
     try {
       const result = safeEvaluate(expression);
-      // Round to 12 significant digits to hide floating point noise (e.g. 0.1 + 0.2 = 0.30000000000000004).
+      // Round to 12 digits to hide float noise (0.1 + 0.2).
       return String(typeof result === "number" ? Number(result.toPrecision(12)) : math.format(result, { precision: 12 }));
     } catch (err) {
-      // Send the problem back to the AI as text, so it can fix the expression and try again.
+      // Return the error as text so the AI can fix the expression.
       return `Could not evaluate the expression: ${err.message}`;
     }
   },

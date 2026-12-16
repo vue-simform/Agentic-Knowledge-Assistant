@@ -8,8 +8,7 @@ export async function upload(req, res) {
   res.status(201).json(await svc.ingestUpload(req.file));
 }
 
-// GET /api/documents: return all uploaded documents.
-// (_req is unused, the underscore is a hint that we ignore it.)
+// GET /api/documents: list all uploaded documents.
 export async function list(_req, res) {
   res.json(await svc.listDocuments());
 }
