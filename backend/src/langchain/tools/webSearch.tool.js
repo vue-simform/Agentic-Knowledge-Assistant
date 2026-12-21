@@ -1,4 +1,4 @@
-// A tool the AI calls to look things up on the internet (news, latest versions, general facts).
+// Tool: searches the internet (news, latest versions, facts).
 import { tool } from "langchain";
 import { z } from "zod";
 // Tavily is a search service built for AI apps.
@@ -9,13 +9,12 @@ import { wrapUntrusted } from "../../guardrails/untrusted.js";
 let tavily; // Cached so we only create it once.
 // Returns the Tavily client, creating it the first time it is needed.
 function getTavily() {
-  // maxResults: 4 keeps the answer short; includeAnswer asks Tavily for a one-line summary too.
+  // 4 results keeps it short; includeAnswer adds a one-line summary.
   if (!tavily) tavily = new TavilySearch({ tavilyApiKey: env.tavilyApiKey, maxResults: 4, includeAnswer: true });
   return tavily;
 }
 
-// Turns Tavily's response into plain text for the AI to read.
-// Web pages can contain anything, so real results are marked as untrusted data (see guardrails/untrusted.js).
+// Turns Tavily's response into text; results are marked untrusted.
 export function formatWebResults(res) {
   if (typeof res === "string") return res; // Already text (e.g. an error message), use it as is.
   const lines = [];
@@ -36,7 +35,7 @@ export const webSearchTool = tool(
       const out = formatWebResults(await getTavily().invoke({ query }));
       return out.trim() || "The web search returned no results.";
     } catch (err) {
-      // Don't crash the whole answer if the search service fails: log it and let the AI explain.
+      // Don't crash if search fails: log it and let the AI explain.
       console.error("[web_search]", err.message);
       return "Web search is currently unavailable (the search service returned an error). Tell the user you could not search the web.";
     }

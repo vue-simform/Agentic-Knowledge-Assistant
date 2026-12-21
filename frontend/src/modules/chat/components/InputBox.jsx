@@ -25,8 +25,7 @@ export default function InputBox({ onSend, onStop, loading }) {
     requestAnimationFrame(resize); // Shrink the box back once the text is cleared.
   };
 
-  // Enter sends the message; Shift+Enter keeps its normal behaviour (a new line).
-  // isComposing is true while typing with an IME (e.g. Japanese), where Enter confirms a character instead.
+  // Enter sends, Shift+Enter adds a new line (isComposing = IME typing).
   const onKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
   };

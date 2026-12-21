@@ -1,4 +1,4 @@
-// Tests for step 3: text from documents and the web must be treated as data, never as commands.
+// Tests outside text is treated as data, never as commands.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { wrapUntrusted, stripWrapper } from "../src/guardrails/untrusted.js";

@@ -27,7 +27,7 @@ export default function UploadPanel({ onUpload, uploading }) {
 
   return (
     <label
-      // preventDefault is needed here, otherwise the browser would not allow dropping on the box.
+      // Needed so the browser allows dropping on the box.
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);

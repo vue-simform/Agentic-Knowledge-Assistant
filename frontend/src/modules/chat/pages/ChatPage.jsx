@@ -3,8 +3,7 @@ import InputBox from "../components/InputBox.jsx";
 import ConversationList from "../components/ConversationList.jsx";
 import { useChat } from "../hooks/useChat.js";
 
-// The chat screen: history list on the left, messages and the input box on the right.
-// All the logic lives in the useChat hook; this component only connects it to the UI.
+// Chat screen: history on the left, messages and input on the right.
 export default function ChatPage() {
   const { messages, conversations, conversationId, loading, send, stop, retry, newChat, selectConversation, removeConversation } =
     useChat();

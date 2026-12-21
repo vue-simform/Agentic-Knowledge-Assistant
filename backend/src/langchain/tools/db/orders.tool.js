@@ -5,7 +5,7 @@ import { Order } from "../../../models/Order.model.js";
 import { User } from "../../../models/User.model.js";
 import { clampLimit, contains, toJson } from "./helpers.js";
 
-// The filters the AI may use. All are optional; .describe() text helps the AI fill them in correctly.
+// Optional filters the AI may use; .describe() helps it fill them in.
 const filterSchema = z.object({
   customerName: z.string().optional().describe("Part of the customer's name"),
   customerEmail: z.string().optional().describe("Part of the customer's email (only used to find the customer; emails are never shown)"),
@@ -17,7 +17,7 @@ const filterSchema = z.object({
 /** Returns a Mongo filter, or null if a customer was requested but nobody matches. */
 async function buildFilter({ customerName, customerEmail, status, fromDate, toDate }) {
   const f = {};
-  // Orders only store the user's id, so first find the matching users, then filter orders by those ids.
+  // Orders store only the user id: find matching users first, then filter orders.
   if (customerName || customerEmail) {
     const uf = {};
     if (customerName) uf.name = contains(customerName);
@@ -79,7 +79,7 @@ export const orderStatsTool = tool(
   async (filters) => {
     const f = await buildFilter(filters);
     if (!f) return toJson({ orderCount: 0, totalRevenue: 0 });
-    // Aggregation: keep matching orders ($match), then combine them into one row ($group with _id: null).
+    // $match keeps matching orders, $group combines them into one row.
     const [row] = await Order.aggregate([
       { $match: f },
       { $group: { _id: null, orderCount: { $sum: 1 }, totalRevenue: { $sum: "$total" } } },

@@ -25,8 +25,7 @@ const links = [
   },
 ];
 
-// Left menu with links to the pages. NavLink tells us (isActive) which page we are on.
-// On small screens it shrinks to icons only.
+// Left menu; NavLink gives isActive. Icons only on small screens.
 export default function Sidebar() {
   return (
     <nav className="flex w-14 shrink-0 flex-col gap-1 border-r border-slate-200 bg-white p-2 sm:w-52 sm:p-3">

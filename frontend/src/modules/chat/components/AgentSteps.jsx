@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
-// Friendly label + icon for each tool the agent can call.
-// The keys are the tool names used by the backend.
+// Label + icon per tool (keys are backend tool names).
 const TOOLS = {
   search_documents: { label: "Searched documents", icon: "📄" },
   search_users: { label: "Searched users", icon: "🗄️" },
@@ -22,7 +21,7 @@ const argsText = (args) =>
     .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`)
     .join(" · ");
 
-// Small icon showing a step's state: spinner (running), red cross (error) or green tick (done).
+// Step state icon: spinner, red cross or green tick.
 function StatusIcon({ status }) {
   if (status === "running")
     return (
@@ -35,7 +34,7 @@ function StatusIcon({ status }) {
   return <span className="text-sm text-emerald-500">✓</span>;
 }
 
-// Shows which tools the agent used to answer. Open while the agent is working, collapsible afterwards.
+// Tools the agent used: open while working, collapsible after.
 export default function AgentSteps({ steps, streaming }) {
   const [open, setOpen] = useState(streaming); // Is the detailed list expanded?
   // Collapse automatically once the answer is finished.
@@ -68,7 +67,7 @@ export default function AgentSteps({ steps, streaming }) {
         {/* The arrow flips upside down when the list is open. */}
         <span className={`ml-auto transition ${open ? "rotate-180" : ""}`}>▾</span>
       </button>
-      {/* The detailed list: one row per tool with its input and a short preview of its output. */}
+      {/* Detailed list: one row per tool (input + short output preview). */}
       {open && (
         <ul className="grid gap-2 border-t border-slate-200 px-3 py-2">
           {steps.map((s) => (

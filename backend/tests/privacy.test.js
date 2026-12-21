@@ -1,5 +1,4 @@
-// Tests that the database tools never hand email addresses to the AI.
-// The database is replaced by fake results, so no MongoDB is needed.
+// Tests DB tools never give emails to the AI (fake DB, no MongoDB).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { User } from "../src/models/User.model.js";
@@ -34,7 +33,7 @@ test("toJson never outputs an email, even if a tool forgets to remove it", () =>
 
 test("search_users does not ask the database for the email field", async () => {
   const calls = {};
-  // The fake database "leaks" an email on purpose, to prove the output is clean either way.
+  // The fake DB leaks an email on purpose; output must be clean anyway.
   const rows = [{ name: "Rohan Mehta", email: "rohan.mehta@example.com", role: "customer", city: "Mumbai" }];
   const original = User.find;
   User.find = () => fakeQuery(rows, calls);

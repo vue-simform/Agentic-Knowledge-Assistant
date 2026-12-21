@@ -4,7 +4,7 @@ import { z } from "zod";
 import { User } from "../../../models/User.model.js";
 import { clampLimit, contains, toJson } from "./helpers.js";
 
-// The filters the AI may use. All are optional; .describe() text helps the AI fill them in correctly.
+// Optional filters the AI may use; .describe() helps it fill them in.
 const filterSchema = z.object({
   name: z.string().optional().describe("Part of the user's name"),
   email: z.string().optional().describe("Part of the user's email (only used to find a user; emails are never shown)"),
@@ -12,7 +12,7 @@ const filterSchema = z.object({
   city: z.string().optional(),
 });
 
-// Turns the AI's filters into a MongoDB filter. Only the values that were provided are used.
+// Turns the AI's filters into a MongoDB filter (provided values only).
 function buildFilter({ name, email, role, city }) {
   const f = {};
   if (name) f.name = contains(name); // Partial, case-insensitive match.
@@ -26,8 +26,7 @@ function buildFilter({ name, email, role, city }) {
 export const searchUsersTool = tool(
   // Runs when the AI calls the tool. "limit" is split off; the rest are filters.
   async ({ limit, ...filters }) => {
-    // select() returns only these fields; lean() gives plain JS objects (faster, and we only read).
-    // The email is deliberately NOT selected: it is private, so the AI never sees it.
+    // Only these fields are selected; email is left out on purpose (private).
     const users = await User.find(buildFilter(filters)).select("name role city createdAt").limit(clampLimit(limit)).lean();
     return users.length ? toJson(users) : "No users found.";
   },

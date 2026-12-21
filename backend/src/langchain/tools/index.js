@@ -5,8 +5,7 @@ import { searchOrdersTool, orderStatsTool } from "./db/orders.tool.js";
 import { calculatorTool } from "./calculator.tool.js";
 import { webSearchTool } from "./webSearch.tool.js";
 
-// Every tool the agent can choose from: documents (RAG) + read-only database tools + calculator + web search.
-// To give the agent a new ability, create a tool file and add it to this list.
+// All tools the agent can use. Add a new tool file here to give it a new ability.
 export const tools = [
   retrieverTool, // Search the uploaded documents.
   searchUsersTool, // Database: find users.
